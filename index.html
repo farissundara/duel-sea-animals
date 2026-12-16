@@ -954,8 +954,8 @@
   }
 
   /* Claw animation inside Big Lobster SVG */
-  .claw-top { transform-origin: 120px 60px; animation: snapTop 1.7s ease-in-out infinite; }
-  .claw-bot { transform-origin: 118px 80px; animation: snapBot 1.7s ease-in-out infinite; }
+  .claw-top { transform-origin: 140px 56px; animation: snapTop 1.7s ease-in-out infinite; }
+  .claw-bot { transform-origin: 138px 80px; animation: snapBot 1.7s ease-in-out infinite; }
   @keyframes snapTop { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-11deg); } }
   @keyframes snapBot { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(10deg); } }
 
@@ -2084,11 +2084,12 @@
   const brow = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${K}" stroke-width="3.2" stroke-linecap="round"/>`;
   const limb = (d, c, w = 7) => `<path d="${d}" stroke="${K}" stroke-width="${w}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${c}" stroke-width="${w - 3.5}" stroke-linecap="round" fill="none"/>`;
 
+  const topStuds = (x, y, w, c) => { let o = ''; for (let sx = x + 3; sx + 9 <= x + w - 1; sx += 13) o += studs(sx, y - 5, 1, c); return o; };
   const ART = {
     tuna: () => `<svg viewBox="0 0 140 100">
         <polygon points="6,28 26,44 26,58 6,74 13,51" fill="#1e3a8a" ${S}/>
         ${brick(22, 42, 14, 18, '#facc15', 2)}
-        <polygon points="58,28 66,10 86,10 82,28" fill="#facc15" ${S}/>
+        <polygon points="58,34 66,10 86,10 82,34" fill="#facc15" ${S}/>
         ${studs(38, 22, 2, '#1d4ed8', 13)}${studs(90, 22, 2, '#1d4ed8', 11)}
         ${brick(34, 28, 78, 24, '#1d4ed8', 5)}
         ${brick(34, 50, 78, 7, '#facc15', 1)}
@@ -2130,18 +2131,20 @@
         <path d="M112 40 L128 46 L126 54 L112 56Z" fill="#1e3a8a" ${S}/>
         ${leye(98, 46, 7)}${brow(90, 37, 106, 41)}
       </svg>`,
-    whale: () => `<svg viewBox="0 0 140 100">
-        <path d="M90 14 Q84 4 76 5 M90 14 Q96 4 104 5 M90 14 V4" stroke="#67e8f9" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <rect x="82" y="14" width="16" height="12" rx="4" fill="#a5f3fc" stroke="#0891b2" stroke-width="2"/>
-        <polygon points="6,34 28,48 28,60 6,74 15,54" fill="#2dd4bf" ${S}/>
-        ${brick(24, 44, 10, 18, '#14b8a6', 2)}
-        ${studs(42, 24, 2, '#2dd4bf', 16)}${studs(104, 24, 1, '#2dd4bf')}
-        ${brick(30, 30, 90, 34, '#2dd4bf', 9)}
-        ${brick(40, 60, 78, 16, '#f0fdfa', 5)}
-        <path d="M48 66 H110 M52 70.5 H106" stroke="#99f6e4" stroke-width="1.8" stroke-linecap="round"/>
-        <polygon points="60,62 78,62 72,84 56,80" fill="#14b8a6" ${S}/>
-        <path d="M104 57 Q113 59 119 53" stroke="${K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        ${leye(102, 46, 6.5)}
+    whale: () => `<svg viewBox="0 2 150 102">
+        <circle cx="90" cy="10" r="3.2" fill="#7dd3fc" stroke="#0891b2" stroke-width="1.4"/>
+        <circle cx="80" cy="16" r="3.2" fill="#7dd3fc" stroke="#0891b2" stroke-width="1.4"/>
+        <circle cx="100" cy="16" r="3.2" fill="#7dd3fc" stroke="#0891b2" stroke-width="1.4"/>
+        ${brick(84, 22, 12, 12, '#a5f3fc')}
+        <polygon points="4,40 22,56 22,70 4,86 12,63" fill="#14b8a6" ${S}/>
+        ${brick(18, 54, 16, 18, '#14b8a6')}
+        ${topStuds(30, 34, 96, '#2dd4bf')}
+        ${brick(30, 34, 96, 36, '#2dd4bf', 4)}
+        ${brick(40, 66, 84, 16, '#f1f5f9', 4)}
+        ${brick(122, 40, 24, 40, '#2dd4bf', 4)}
+        <polygon points="64,78 84,78 76,98 58,94" fill="#14b8a6" ${S}/>
+        ${leye(130, 52, 5.5)}
+        <path d="M128 70 Q136 72 144 66" stroke="${K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
       </svg>`,
     lobster: () => `<svg viewBox="0 0 140 100">
         <path d="M94 30 Q108 8 134 6 M90 30 Q98 12 116 2" stroke="${K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
@@ -2217,18 +2220,16 @@
         <polygon points="60,58 78,58 70,78 56,74" fill="#475569" ${S}/>
         ${leye(94, 42, 6)}${brow(87, 34, 101, 37)}
       </svg>`,
-    redcrab: () => `<svg viewBox="0 0 140 100">
-        ${brick(22, 66, 8, 20, '#b91c1c', 2)}${brick(38, 70, 8, 18, '#b91c1c', 2)}${brick(86, 70, 8, 18, '#b91c1c', 2)}${brick(100, 66, 8, 20, '#b91c1c', 2)}
-        ${brick(50, 22, 6, 16, '#dc2626', 2)}${brick(76, 22, 6, 16, '#dc2626', 2)}
-        ${brick(20, 34, 88, 38, '#dc2626', 9)}
-        ${brick(36, 28, 56, 9, '#ef4444', 3)}
-        <circle cx="38" cy="50" r="3" fill="#fca5a5"/><circle cx="48" cy="58" r="2.5" fill="#fca5a5"/><circle cx="90" cy="50" r="3" fill="#fca5a5"/>
-        <path d="M58 60 H74" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/>${brow(46, 8, 60, 12)}${brow(86, 8, 72, 12)}
-        ${leye(53, 20, 8)}${leye(79, 20, 8)}
-        ${brick(104, 44, 10, 8, '#b91c1c', 2)}${brick(104, 60, 10, 8, '#b91c1c', 2)}
-        <path d="M110 34 L132 34 L132 41 L120 41 L120 47 L134 47 L134 54 L110 54Z" fill="#ef4444" ${S}/>
-        <path d="M110 60 L130 60 L130 66 L120 66 L120 72 L130 72 L130 79 L110 79Z" fill="#dc2626" ${S}/>
-        <path d="M113 37 H126 M113 63 H124" stroke="#fff" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
+    redcrab: () => `<svg viewBox="0 14 172 96">
+        ${limb('M58 84 L48 96 L44 106', '#d92d2d', 8)}${limb('M70 88 L66 100 L64 108', '#d92d2d', 8)}${limb('M102 88 L106 100 L108 108', '#d92d2d', 8)}${limb('M114 84 L124 96 L128 106', '#d92d2d', 8)}
+        ${brick(70, 30, 6, 18, '#d92d2d', 2)}${brick(96, 30, 6, 18, '#d92d2d', 2)}
+        ${topStuds(60, 44, 52, '#ef4444')}
+        ${brick(60, 44, 52, 10, '#ef4444', 4)}
+        ${brick(46, 52, 80, 36, '#d92d2d', 4)}
+        ${leye(73, 28, 6.5)}${leye(99, 28, 6.5)}
+        <path d="M78 76 H94" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/>
+        ${brick(32, 60, 16, 8, '#d92d2d', 3)}${brick(22, 50, 12, 24, '#ef4444', 4)}${brick(4, 44, 22, 10, '#d92d2d', 4)}${brick(8, 68, 18, 8, '#d92d2d', 3)}
+        ${brick(124, 60, 16, 8, '#d92d2d', 3)}${brick(138, 50, 12, 24, '#ef4444', 4)}${brick(146, 44, 22, 10, '#d92d2d', 4)}${brick(146, 68, 18, 8, '#d92d2d', 3)}
       </svg>`,
     hammerhead: () => `<svg viewBox="0 0 140 100">
         <polygon points="6,30 28,46 28,58 8,74 16,52" fill="#64748b" ${S}/>
@@ -2245,35 +2246,27 @@
         ${brow(108, 38, 122, 42)}
       </svg>`,
     biglobster: () => `<svg viewBox="0 0 180 130">
-        <path d="M120 46 Q134 16 162 8 M114 46 Q122 20 140 4" stroke="${K}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <polygon points="14,76 1,58 5,76 1,94" fill="#f97316" ${S}/>
-        ${limb('M64 92 L54 104 L52 118', '#dc2626', 8)}${limb('M78 94 L72 108 L72 120', '#dc2626', 8)}${limb('M92 94 L100 106 L104 118', '#dc2626', 8)}
-        ${brick(8, 62, 22, 28, '#1d4ed8', 5)}
-        ${brick(24, 58, 22, 36, '#f97316', 6)}
-        ${brick(40, 54, 22, 44, '#1d4ed8', 7)}
-        ${studs(61, 24, 1, '#f97316')}${studs(81, 22, 1, '#2563eb')}${studs(99, 24, 1, '#f97316')}
-        ${brick(56, 30, 20, 12, '#f97316', 3)}${brick(75, 28, 22, 12, '#2563eb', 3)}${brick(96, 30, 18, 12, '#f97316', 3)}
-        ${brick(52, 38, 64, 58, '#dc2626', 12)}
-        ${brick(58, 84, 50, 12, '#cbd5e1', 5)}
-        <path d="M70 86 V94 M82 86 V94 M94 86 V94" stroke="#64748b" stroke-width="2.2"/>
-        ${brick(104, 44, 26, 44, '#ef4444', 10)}
-        <circle cx="110" cy="64" r="8" fill="#facc15" opacity="0.35"/>
-        <circle cx="110" cy="64" r="5.8" fill="#facc15" ${S2}/>
-        <circle cx="112" cy="64" r="2.5" fill="#dc2626"/>
-        ${brow(102, 55, 117, 59)}
+        <path d="M128 52 Q140 20 168 12 M124 52 Q130 24 150 8" stroke="${K}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <polygon points="4,62 22,70 22,90 4,98 12,80" fill="#f97316" ${S}/>
+        ${limb('M76 94 L68 108 L66 120', '#d92d2d', 8)}${limb('M92 96 L88 110 L88 122', '#d92d2d', 8)}${limb('M106 94 L112 108 L116 120', '#d92d2d', 8)}
+        ${brick(18, 66, 16, 26, '#1d4ed8', 4)}
+        ${brick(32, 62, 18, 34, '#f97316', 4)}
+        ${brick(48, 58, 18, 42, '#1d4ed8', 4)}
+        ${topStuds(68, 36, 16, '#f97316')}${brick(68, 36, 16, 11, '#f97316', 4)}
+        ${topStuds(84, 34, 18, '#2563eb')}${brick(84, 34, 18, 13, '#2563eb', 4)}
+        ${topStuds(102, 36, 16, '#f97316')}${brick(102, 36, 16, 11, '#f97316', 4)}
+        ${brick(64, 44, 56, 52, '#d92d2d', 4)}
+        ${brick(68, 82, 48, 10, '#cbd5e1', 4)}
+        ${brick(116, 50, 22, 36, '#ef4444', 4)}
+        <circle cx="127" cy="62" r="8.5" fill="#facc15" opacity="0.4"/>
+        <circle cx="127" cy="62" r="5.5" fill="#facc15" stroke="${K}" stroke-width="2"/>
+        <circle cx="128.1" cy="62" r="3.2" fill="#dc2626"/>
+        <circle cx="129.3" cy="60.5" r="1.3" fill="#fff"/>
         <g class="claw-top">
-          ${brick(118, 48, 22, 12, '#1d4ed8', 3)}
-          ${brick(132, 36, 14, 26, '#2563eb', 4)}
-          ${brick(140, 30, 34, 14, '#e2e8f0', 5)}
-          ${brick(140, 50, 26, 10, '#e2e8f0', 4)}
-          <circle cx="139" cy="49" r="3.5" fill="${K}"/>
+          ${brick(136, 52, 14, 8, '#1d4ed8', 3)}${brick(148, 42, 10, 22, '#2563eb', 4)}${brick(156, 34, 22, 10, '#cbd5e1', 4)}${brick(156, 58, 18, 8, '#cbd5e1', 3)}
         </g>
         <g class="claw-bot">
-          ${brick(116, 74, 20, 12, '#f97316', 3)}
-          ${brick(130, 68, 14, 26, '#ea580c', 4)}
-          ${brick(138, 66, 30, 10, '#1e3a8a', 4)}
-          ${brick(138, 84, 34, 12, '#1e3a8a', 5)}
-          <circle cx="137" cy="81" r="3.5" fill="#facc15" ${S2}/>
+          ${brick(134, 76, 16, 8, '#f97316', 3)}${brick(148, 72, 10, 22, '#ea580c', 4)}${brick(156, 72, 18, 8, '#1e3a8a', 3)}${brick(156, 90, 22, 10, '#1e3a8a', 4)}
         </g>
       </svg>`
   };
