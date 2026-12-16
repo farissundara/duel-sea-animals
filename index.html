@@ -905,7 +905,7 @@
   .fighter-slot.p1 .sprite-inner { width: 100%; height: 100%; transform: scaleX(1); }
   .fighter-slot.p2 .sprite-inner { width: 100%; height: 100%; transform: scaleX(-1); }
 
-  /* GIANT BIG LOBSTER */
+  /* GIANT BOSS */
   .fighter-slot.giant-fighter { width: 54%; z-index: 5; }
   .fighter-slot.giant-fighter .fighter-sprite {
     width: 196px;
@@ -1724,6 +1724,10 @@
   #notice-modal { z-index: 46; }
   .notice-title { font-size: 20px; margin-top: 2px; }
   .home-showcase { min-height: 112px; }
+
+  /* Megalodon jaw chomp */
+  .chomp { transform-origin: 132px 66px; animation: chomp 1.6s ease-in-out infinite; }
+  @keyframes chomp { 0%, 100% { transform: scaleY(1); } 45% { transform: scaleY(0.72); } 55% { transform: scaleY(0.72); } }
 </style>
 </head>
 <body>
@@ -1745,7 +1749,7 @@
     <div class="home-header">
       <div class="version-pill">v2.4 • Ocean Bright Edition</div>
       <h1 class="game-title">Duel Sea<br>Animals <span class="rpg">RPG</span></h1>
-      <p class="game-subtitle">Koleksi 12-in-1 Balok Laut • Turn-Based Battle</p>
+      <p class="game-subtitle">12 Hewan Laut + 1 Boss • Turn-Based Battle</p>
     </div>
 
     <div class="account-box" id="account-box"></div>
@@ -1758,7 +1762,7 @@
           <div class="mode-title">🗺️ Mode Adventure</div>
           <div class="mode-badge" id="home-adv-badge">0/12 Stage</div>
         </div>
-        <p class="mode-desc">Kalahkan 12 hewan laut CPU lalu tantang Final Boss <strong>BIG LOBSTER</strong> untuk membuka karakter rahasia!</p>
+        <p class="mode-desc">Kalahkan 12 hewan laut CPU lalu tantang Final Boss <strong>MEGALODON</strong> untuk membuka karakter rahasia!</p>
       </div>
 
       <div class="mode-card pvp" id="btn-mode-pvp">
@@ -1784,7 +1788,7 @@
     </div>
 
     <div class="home-footer">
-      <span id="boss-status-text">🔒 Big Lobster: Terkunci</span>
+      <span id="boss-status-text">🔒 Megalodon: Terkunci</span>
       <button type="button" class="link-btn" id="btn-reset-save">Reset Progres</button>
     </div>
   </section>
@@ -2062,241 +2066,186 @@
     ko: () => { playTone(220, 0.35, 'sawtooth', 0.18, 45); }
   };
 
-  // ================= BRICK-MODEL CHARACTER ART (built like a real brick toy) =================
-  const K = '#0b2545';
+  // ================= CARTOON VECTOR CHARACTER ART =================
+  const OL = '#1e2a4a';
   const f1 = (n) => +n.toFixed(1);
-  const shade = (hex, amt) => {
-    const n = parseInt(hex.slice(1), 16);
-    const f = (c) => Math.max(0, Math.min(255, Math.round(amt >= 0 ? c + (255 - c) * amt : c * (1 + amt))));
-    return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(f).map(v => v.toString(16).padStart(2, '0')).join('');
+  const ST = `stroke="${OL}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const ST2 = `stroke="${OL}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;
+  let _uid = 0;
+  const uid = (p) => `${p}${++_uid}`;
+  // Filled shape with a soft vertical gradient; `inner` (shading, rays, spots) is clipped inside the shape
+  const shape = (d, top, bot, inner = '') => {
+    const g = uid('g'), c = uid('c');
+    return `<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient><clipPath id="${c}"><path d="${d}"/></clipPath></defs>` +
+      `<path d="${d}" fill="url(#${g})"/><g clip-path="url(#${c})">${inner}</g><path d="${d}" fill="none" ${ST}/>`;
   };
-  const LS = `stroke="${K}" stroke-width="1.8" stroke-linejoin="round"`;
-  // Round stud sitting on top edge y
-  const stud = (x, y, c) => `<rect x="${f1(x)}" y="${f1(y - 2.8)}" width="5.6" height="3" fill="${c}" stroke="${K}" stroke-width="1.2"/>` +
-    `<ellipse cx="${f1(x + 2.8)}" cy="${f1(y - 2.8)}" rx="2.8" ry="1.15" fill="${shade(c, 0.35)}" stroke="${K}" stroke-width="1"/>`;
-  // Brick: o.s = studs on top, o.h = technic holes, o.r = corner radius
-  const B = (x, y, w, h, c, o = {}) => {
-    let out = '';
-    if (o.s) for (let sx = x + 1.4; sx + 5.6 <= x + w - 0.8; sx += 8) out += stud(sx, y, c);
-    const r = o.r ?? 1.4;
-    out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${LS}/>`;
-    out += `<rect x="${f1(x + 1.6)}" y="${f1(y + 1.4)}" width="${Math.max(0, f1(w - 3.2))}" height="${f1(Math.min(2.4, h * 0.25))}" rx="1" fill="#fff" opacity="0.38"/>`;
-    out += `<rect x="${f1(x + 1.4)}" y="${f1(y + h - Math.min(3, h * 0.22) - 1.2)}" width="${Math.max(0, f1(w - 2.8))}" height="${f1(Math.min(3, h * 0.22))}" rx="1" fill="#000" opacity="0.16"/>`;
-    if (o.h) for (let hx = x + 4.5; hx < x + w - 2; hx += 8) out += `<circle cx="${f1(hx)}" cy="${f1(y + h / 2)}" r="1.7" fill="${shade(c, -0.45)}"/>`;
-    return out;
-  };
-  // Slope / wedge piece with grip lines
-  const SL = (pts, c) => {
-    const p = pts.split(' ').map(q => q.split(',').map(Number));
-    const [a, b] = p;
-    const g = (t) => `M${f1(a[0] + (b[0] - a[0]) * t + 2)} ${f1(a[1] + (b[1] - a[1]) * t + 2)} l${f1((b[0] - a[0]) * 0.18)} ${f1((b[1] - a[1]) * 0.18)}`;
-    return `<polygon points="${pts}" fill="${c}" ${LS}/><path d="${g(0.25)} ${g(0.55)}" stroke="#fff" stroke-width="1.2" opacity="0.35" stroke-linecap="round"/>`;
-  };
-  const RT = (cx, cy, r, c) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" ${LS}/><circle cx="${cx}" cy="${cy}" r="${f1(r * 0.55)}" fill="none" stroke="${shade(c, -0.3)}" stroke-width="1"/>`;
-  // Printed eye tile
-  const EY = (cx, cy, r = 5.5) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" ${LS}/><circle cx="${f1(cx + r * 0.2)}" cy="${cy}" r="${f1(r * 0.6)}" fill="#111827"/><circle cx="${f1(cx + r * 0.42)}" cy="${f1(cy - r * 0.28)}" r="${f1(r * 0.22)}" fill="#fff"/>`;
-  const BR = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;
-  // Technic limb: bar with ball joints at the bends
-  const TL = (d, c, w = 6, jc = '#64748b') => {
-    const pts = [...d.matchAll(/(-?\d+\.?\d*)[ ,](-?\d+\.?\d*)/g)].map(m => [+m[1], +m[2]]);
-    return `<path d="${d}" stroke="${K}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${c}" stroke-width="${f1(w - 3)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` +
-      pts.slice(1, -1).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${jc}" stroke="${K}" stroke-width="1.2"/>`).join('');
-  };
-  const ANT = (d) => `<path d="${d}" stroke="${K}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-  const VS = (x, y, w, h) => `<rect x="${x - 2}" y="${y - 2}" width="${w + 4}" height="${h + 4}" rx="2.5" fill="#4ade80" opacity="0.3"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="#0f172a" ${LS}/><rect x="${x + 2}" y="${f1(y + h / 2 - 1.2)}" width="${w - 4}" height="2.4" rx="1.2" fill="#4ade80"/>`;
+  const rays = (bx, by, pts, op = 0.45) => pts.map(([x, y]) => `<path d="M${bx} ${by} L${x} ${y}" stroke="${OL}" stroke-width="1.3" opacity="${op}" stroke-linecap="round"/>`).join('');
+  const line = (d, w = 2.2, op = 1, c = OL) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
+  const limbC = (d, c, w = 8) => `<path d="${d}" stroke="${OL}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${c}" stroke-width="${w - 4}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const shine = (cx, cy, rx, ry, rot = -15) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="#fff" opacity="0.45"/>`;
+  const eye = (x, y, r = 7, look = 0.2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${ST2}/>` +
+    `<circle cx="${f1(x + r * look)}" cy="${f1(y + r * 0.06)}" r="${f1(r * 0.62)}" fill="#111827"/>` +
+    `<circle cx="${f1(x + r * look + r * 0.24)}" cy="${f1(y - r * 0.2)}" r="${f1(r * 0.24)}" fill="#fff"/>` +
+    `<circle cx="${f1(x + r * look - r * 0.2)}" cy="${f1(y + r * 0.28)}" r="${f1(r * 0.11)}" fill="#fff"/>`;
+  const brow = (d) => line(d, 3, 1);
 
   const ART = {
     tuna: () => `<svg viewBox="0 0 140 100">
-        ${SL('20,44 4,22 14,22 28,44', '#1e3a8a')}${SL('20,56 4,78 14,78 28,56', '#1e3a8a')}
-        ${B(16, 42, 14, 16, '#1e3a8a')}
-        ${SL('58,27 68,10 78,10 82,27', '#facc15')}
-        ${B(52, 64, 46, 6, '#f1f5f9')}
-        ${B(38, 56, 74, 8, '#f1f5f9')}
-        ${B(30, 48, 90, 8, '#f1f5f9')}
-        ${B(28, 42, 92, 6, '#facc15')}
-        ${B(32, 34, 82, 8, '#1d4ed8', { s: true })}
-        ${B(44, 26, 58, 8, '#1e3a8a', { s: true })}
-        ${SL('86,26 90,20 94,26', '#facc15')}${SL('96,26 100,20 104,26', '#facc15')}
-        ${SL('112,34 130,44 130,52 112,64', '#1e3a8a')}
-        <path d="M118 53 L130 52" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>
-        ${SL('64,58 84,58 72,78', '#cbd5e1')}
-        ${EY(100, 41, 5.5)}${BR(93, 34, 107, 37)}
+        ${shape('M30 50 C22 40 12 26 3 18 C9 32 11 43 12 50 C11 57 9 68 3 82 C12 74 22 60 30 50 Z', '#2563eb', '#1e3a8a', rays(26, 50, [[2, 16], [6, 30], [4, 44], [4, 56], [6, 70], [2, 84]]))}
+        ${shape('M58 32 C64 18 76 10 92 7 C88 15 88 24 92 33 Z', '#fde047', '#eab308', rays(70, 34, [[74, 10], [82, 8], [88, 12]]))}
+        ${shape('M68 66 C70 74 75 80 82 83 C82 77 80 72 80 67 Z', '#fde047', '#eab308')}
+        ${shape('M24 50 C40 34 76 26 106 31 C122 35 133 44 134 51 C131 58 120 65 104 68 C74 74 42 66 24 50 Z', '#1e40af', '#3b82f6',
+          `<path d="M20 58 C56 64 100 68 140 50 L140 100 L20 100 Z" fill="#e2e8f0"/>` +
+          line('M38 50 C68 46 100 46 126 49', 3.5, 0.9, '#facc15') + shine(86, 37, 20, 3.5) +
+          [44, 50, 56].map(x => `<circle cx="${x + 30}" cy="${58}" r="2" fill="#1e3a8a" opacity="0.25"/>`).join(''))}
+        ${[38, 45, 52].map(x => `<path d="M${x} ${44 - (x - 38) * 0.4} l3 -6 l3 6 Z" fill="#facc15" ${ST2}/>`).join('')}
+        ${line('M104 36 C99 44 99 56 104 64', 2.2, 0.55)}
+        ${shape('M80 55 C88 49 101 51 106 58 C97 61 88 62 80 55 Z', '#bfdbfe', '#60a5fa', rays(82, 55, [[100, 50], [104, 55], [102, 61]]))}
+        ${eye(115, 44, 7)}${brow('M108 35 C112 33 118 34 122 37')}
+        ${line('M125 55 C128 57 131 56 133 53', 2.2)}
       </svg>`,
     hermit: () => `<svg viewBox="0 0 140 100">
-        ${B(62, 76, 6, 16, '#b91c1c')}${B(74, 78, 6, 16, '#b91c1c')}${B(86, 76, 6, 16, '#b91c1c')}
-        ${B(10, 64, 56, 16, '#dc2626')}
-        ${B(16, 50, 44, 14, '#ef4444', { s: true })}
-        ${B(22, 38, 32, 12, '#dc2626', { s: true })}
-        ${B(28, 28, 20, 10, '#ef4444', { s: true })}
-        ${SL('30,28 38,12 46,28', '#dc2626')}
-        ${RT(38, 60, 9, '#fecaca')}${RT(38, 60, 4, '#fca5a5')}
-        ${B(58, 48, 36, 30, '#e7d3a8', { s: true })}
-        ${B(70, 30, 6, 18, '#dc2626')}${B(86, 32, 6, 16, '#dc2626')}
-        ${EY(73, 28, 7)}${EY(89, 30, 6.5)}
-        <path d="M70 68 H84" stroke="${K}" stroke-width="2" stroke-linecap="round"/>
-        ${B(92, 46, 14, 24, '#dc2626', { s: true })}${B(106, 46, 18, 8, '#ef4444')}${B(106, 62, 16, 8, '#ef4444')}
-        ${RT(99, 58, 3.5, '#facc15')}
-        ${B(90, 74, 12, 16, '#dc2626')}${B(102, 74, 14, 6, '#ef4444')}${B(102, 84, 16, 6, '#ef4444')}
+        ${limbC('M74 72 C72 80 70 86 68 92', '#dc2626')}${limbC('M84 75 C84 82 84 88 84 94', '#dc2626')}${limbC('M94 72 C97 80 99 86 102 90', '#dc2626')}
+        ${shape('M8 64 C4 40 24 16 50 18 C74 20 86 40 80 58 C76 74 58 84 36 82 C20 81 10 74 8 64 Z', '#fdba74', '#c2410c',
+          line('M44 52 C44 44 54 42 58 48 C62 56 54 64 44 62 C32 60 28 46 36 36 C44 26 62 28 70 40 C76 50 74 64 66 72', 3, 0.8) + shine(34, 32, 12, 4, -30))}
+        ${shape('M66 58 C70 46 92 44 100 54 C104 64 98 74 84 76 C72 76 64 68 66 58 Z', '#f87171', '#b91c1c', shine(80, 52, 8, 3))}
+        ${limbC('M82 50 C81 42 80 36 79 30', '#dc2626', 7)}${limbC('M92 50 C94 42 95 38 97 32', '#dc2626', 7)}
+        ${eye(79, 26, 6.5)}${eye(97, 28, 6)}
+        ${line('M80 66 C84 68 88 68 92 66', 2.2)}
+        ${shape('M98 54 C106 42 126 42 132 52 L120 55 L132 61 C126 71 108 71 98 62 Z', '#f87171', '#b91c1c', shine(112, 48, 8, 2.5))}
+        ${shape('M96 66 C104 61 118 63 121 69 L112 71 L120 76 C112 82 100 80 96 72 Z', '#f87171', '#b91c1c')}
       </svg>`,
     flyingfish: () => `<svg viewBox="0 0 140 100">
-        ${SL('22,46 6,30 14,30 28,46', '#1e3a8a')}${SL('22,58 6,74 14,74 28,58', '#1e3a8a')}
-        ${B(20, 44, 14, 14, '#2563eb')}
-        ${SL('56,34 72,16 86,16 80,34', '#93c5fd')}${SL('76,34 92,10 108,14 94,34', '#bfdbfe')}
-        ${B(44, 58, 56, 7, '#e2e8f0')}
-        ${B(36, 50, 72, 8, '#cbd5e1')}
-        ${B(34, 40, 78, 10, '#1d4ed8', { s: true })}
-        ${B(46, 32, 48, 8, '#1e3a8a', { s: true })}
-        ${SL('56,58 76,58 64,90 46,84', '#93c5fd')}${SL('80,58 98,58 92,88 74,84', '#bfdbfe')}
-        ${B(112, 40, 10, 16, '#1e3a8a')}${SL('122,42 132,48 122,54', '#1e3a8a')}
-        ${EY(100, 45, 5.5)}${BR(93, 38, 107, 41)}
+        ${shape('M26 52 C18 42 10 34 2 29 C8 40 10 48 10 54 C10 60 6 68 2 77 C12 72 20 64 26 56 Z', '#3b82f6', '#1e3a8a', rays(24, 53, [[2, 28], [4, 42], [4, 64], [2, 78]]))}
+        ${shape('M58 42 C62 34 70 30 78 30 C76 36 76 40 78 43 Z', '#60a5fa', '#2563eb')}
+        ${shape('M22 52 C38 40 80 36 108 42 C122 45 130 50 132 54 C128 60 116 64 100 64 C70 66 40 62 22 52 Z', '#1d4ed8', '#93c5fd',
+          `<path d="M20 57 C60 62 100 64 140 54 L140 100 L20 100 Z" fill="#e0f2fe"/>` + shine(80, 44, 18, 3))}
+        ${shape('M62 60 C60 72 52 84 40 92 C56 88 70 78 78 62 Z', '#bae6fd', '#38bdf8', rays(70, 61, [[44, 90], [52, 88], [62, 84], [70, 76]]))}
+        ${shape('M70 50 C74 30 92 12 120 7 C112 20 106 34 94 50 Z', '#bae6fd', '#38bdf8', rays(80, 50, [[94, 14], [104, 10], [114, 10], [112, 22], [104, 32]]))}
+        ${eye(112, 48, 6.5)}${brow('M105 40 C109 38 115 39 119 42')}
+        ${line('M124 56 C127 58 130 57 132 55', 2.2)}
       </svg>`,
     whale: () => `<svg viewBox="0 0 150 102">
-        ${RT(80, 14, 3.5, '#7dd3fc')}${RT(90, 8, 3.5, '#7dd3fc')}${RT(100, 14, 3.5, '#7dd3fc')}
-        ${SL('20,58 4,36 12,34 28,54', '#14b8a6')}${SL('20,62 4,84 12,86 28,66', '#14b8a6')}
-        ${B(18, 52, 16, 16, '#14b8a6')}
-        ${B(46, 76, 70, 8, '#f1f5f9')}
-        ${B(34, 66, 96, 10, '#f1f5f9')}
-        ${B(30, 52, 104, 14, '#2dd4bf')}
-        ${B(34, 40, 96, 12, '#2dd4bf', { s: true })}
-        ${B(48, 32, 64, 8, '#2dd4bf', { s: true })}
-        ${B(82, 22, 12, 10, '#a5f3fc', { s: true })}
-        ${B(130, 42, 10, 32, '#2dd4bf')}${B(140, 48, 6, 22, '#2dd4bf')}
-        <path d="M120 68 Q132 70 142 64" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <path d="M54 72 H112 M60 80 H108" stroke="#94a3b8" stroke-width="1.4"/>
-        ${SL('66,76 84,76 76,96 58,92', '#14b8a6')}
-        ${EY(124, 56, 5.5)}
+        ${['M92 18 C90 12 92 8 96 6', 'M100 16 C102 10 106 8 110 8', 'M84 18 C80 14 78 10 80 6'].map(d => line(d, 3, 0.9, '#38bdf8')).join('')}
+        <circle cx="96" cy="5" r="2.5" fill="#7dd3fc" ${ST2}/><circle cx="111" cy="8" r="2.5" fill="#7dd3fc" ${ST2}/><circle cx="79" cy="5" r="2.5" fill="#7dd3fc" ${ST2}/>
+        ${shape('M18 58 C4 50 0 34 6 20 C12 30 18 38 22 46 C24 34 32 24 46 22 C44 38 36 50 22 60 Z', '#3b82f6', '#1d4ed8')}
+        ${shape('M140 54 C140 34 118 22 90 22 C62 22 46 34 36 46 C28 54 22 54 14 50 L16 58 C24 64 32 66 42 70 C56 80 76 86 100 84 C126 82 140 72 140 54 Z', '#3b82f6', '#1e40af',
+          `<path d="M40 64 C70 72 110 74 142 58 L142 102 L40 102 Z" fill="#dbeafe"/>` +
+          ['M54 72 C80 80 110 80 136 68', 'M62 78 C84 85 108 84 130 76'].map(d => line(d, 1.6, 0.45)).join('') +
+          shine(88, 30, 22, 4) + [[100, 30], [107, 28], [104, 34]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#1e3a8a" opacity="0.6"/>`).join(''))}
+        ${shape('M84 70 C86 82 94 92 106 94 C102 86 100 78 98 70 Z', '#3b82f6', '#1d4ed8')}
+        ${eye(114, 52, 6.5)}
+        ${line('M120 66 C125 69 131 68 135 64', 2.4)}
       </svg>`,
     lobster: () => `<svg viewBox="0 0 140 100">
-        ${ANT('M88 26 Q104 4 132 4')}${ANT('M84 26 Q94 8 112 0')}
-        ${SL('16,46 2,36 6,53 2,70 16,60', '#ea580c')}
-        ${B(48, 66, 5, 16, '#ea580c')}${B(60, 66, 5, 16, '#ea580c')}${B(72, 66, 5, 16, '#ea580c')}
-        ${B(14, 44, 10, 18, '#f97316', { s: true })}
-        ${B(22, 42, 12, 22, '#ea580c', { s: true })}
-        ${B(32, 40, 14, 26, '#f97316', { s: true })}
-        ${B(44, 36, 40, 32, '#fb923c', { h: true })}
-        ${B(48, 30, 32, 6, '#f97316', { s: true })}
-        ${B(48, 54, 32, 5, '#facc15')}
-        ${B(84, 42, 10, 6, '#ea580c')}${B(84, 60, 10, 6, '#ea580c')}
-        ${B(92, 32, 12, 22, '#f97316', { s: true })}${B(104, 32, 22, 7, '#fb923c')}${B(104, 47, 18, 7, '#fb923c')}
-        ${B(92, 58, 12, 22, '#f97316')}${B(104, 58, 20, 7, '#fb923c')}${B(104, 73, 22, 7, '#fb923c')}
-        ${B(80, 22, 5, 12, '#ea580c')}
-        ${EY(83, 22, 5.5)}${BR(77, 15, 89, 18)}
+        ${line('M96 38 C106 22 120 12 138 8', 2.2)}${line('M92 38 C98 20 108 8 124 2', 2.2)}
+        ${limbC('M66 62 C64 70 62 76 60 84', '#ea580c', 6)}${limbC('M76 64 C76 72 76 78 76 86', '#ea580c', 6)}${limbC('M86 62 C88 70 90 76 92 82', '#ea580c', 6)}
+        ${shape('M16 48 C8 42 2 44 2 49 C2 54 4 58 2 63 C6 67 12 63 16 58 Z', '#fb923c', '#c2410c', rays(16, 53, [[2, 44], [2, 52], [2, 62]]))}
+        ${[[19, 54, 7, 8], [28, 54, 8, 9.5], [39, 53, 9, 11], [50, 52, 10, 12]].map(([cx, cy, rx, ry]) => {
+          const d = `M${cx - rx} ${cy} C${cx - rx} ${cy - ry * 1.1} ${cx + rx} ${cy - ry * 1.1} ${cx + rx} ${cy} C${cx + rx} ${cy + ry * 1.1} ${cx - rx} ${cy + ry * 1.1} ${cx - rx} ${cy} Z`;
+          return shape(d, '#fb923c', '#c2410c', shine(cx, cy - ry * 0.5, rx * 0.5, 1.6, 0));
+        }).join('')}
+        ${shape('M56 46 C62 36 84 34 96 40 C104 44 106 54 100 60 C92 66 70 66 60 62 C54 58 52 52 56 46 Z', '#fdba74', '#ea580c', shine(76, 42, 12, 3))}
+        ${limbC('M98 48 C104 44 108 40 112 38', '#ea580c', 8)}${limbC('M98 56 C104 60 108 62 112 64', '#ea580c', 8)}
+        ${shape('M108 40 C112 26 132 22 138 30 L126 34 L138 40 C132 48 116 50 108 40 Z', '#fb923c', '#c2410c', shine(120, 30, 7, 2))}
+        ${shape('M108 64 C112 56 130 54 136 60 L124 64 L136 70 C130 78 114 76 108 64 Z', '#fb923c', '#c2410c')}
+        ${eye(94, 38, 5.5)}${brow('M88 31 C92 29 97 30 100 32')}
       </svg>`,
     walrus: () => `<svg viewBox="0 0 140 100">
-        ${SL('18,72 2,62 4,88 18,82', '#78350f')}
-        ${B(14, 70, 74, 12, '#92400e')}
-        ${B(18, 60, 70, 10, '#92400e', { s: true })}
-        ${B(28, 50, 56, 10, '#92400e', { s: true })}
-        ${SL('24,82 46,82 48,90 22,90', '#78350f')}${SL('60,82 84,82 88,90 58,90', '#78350f')}
-        ${B(68, 60, 40, 8, '#8a4b1c')}
-        ${B(66, 30, 42, 30, '#8a4b1c')}
-        ${B(72, 22, 30, 8, '#8a4b1c', { s: true })}
-        ${EY(80, 38, 6)}${EY(96, 38, 6)}${BR(73, 29, 85, 32)}${BR(103, 29, 91, 32)}
-        ${B(72, 47, 34, 12, '#f5d0a9', { r: 4 })}
-        ${B(83, 44, 12, 6, '#111827')}
-        <circle cx="78" cy="53" r="1.2" fill="${K}"/><circle cx="82" cy="56" r="1.2" fill="${K}"/><circle cx="96" cy="56" r="1.2" fill="${K}"/><circle cx="100" cy="53" r="1.2" fill="${K}"/>
-        ${B(77, 60, 6, 24, '#fefce8')}${B(95, 60, 6, 24, '#fefce8')}
+        ${shape('M20 76 C10 70 2 74 2 84 C8 87 14 85 22 82 Z', '#92400e', '#78350f')}
+        ${shape('M14 78 C10 60 30 48 56 46 C70 30 92 24 108 30 C124 36 128 54 122 66 C116 78 100 84 80 84 L24 84 C18 84 14 82 14 78 Z', '#b45309', '#78350f',
+          `<path d="M10 74 C40 78 80 80 130 68 L130 100 L10 100 Z" fill="#92400e" opacity="0.5"/>` +
+          line('M34 60 C40 58 46 58 50 60', 1.8, 0.4) + line('M30 68 C38 66 46 66 52 68', 1.8, 0.4) + shine(90, 32, 14, 3))}
+        ${shape('M60 78 C58 88 68 94 84 92 C80 86 76 80 74 76 Z', '#92400e', '#78350f')}
+        ${eye(98, 40, 5.5)}${eye(114, 40, 5.5)}
+        ${brow('M92 32 C95 30 100 31 103 33')}${brow('M109 33 C112 31 117 30 120 32')}
+        <ellipse cx="100" cy="56" rx="10" ry="8" fill="#f5d0a9" ${ST2}/><ellipse cx="116" cy="56" rx="10" ry="8" fill="#f5d0a9" ${ST2}/>
+        <ellipse cx="108" cy="50" rx="5" ry="3.6" fill="#111827"/>
+        ${[[96, 57], [100, 60], [104, 57], [112, 57], [116, 60], [120, 57]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="${OL}"/>`).join('')}
+        ${shape('M97 62 C97 74 99 84 102 92 C104 84 104 72 103 62 Z', '#fffbeb', '#fde68a')}
+        ${shape('M112 62 C112 74 114 84 117 92 C119 84 119 72 118 62 Z', '#fffbeb', '#fde68a')}
       </svg>`,
     squid: () => `<svg viewBox="0 0 140 100">
-        ${TL('M52 46 Q30 36 12 40', '#f1f5f9', 6, '#fb923c')}${TL('M52 54 L30 56 L10 62', '#e2e8f0', 6, '#fb923c')}${TL('M52 62 Q32 76 14 82', '#f1f5f9', 6, '#fb923c')}
-        ${TL('M54 66 L40 84 L22 90', '#e2e8f0', 5, '#fb923c')}${RT(20, 90, 4.5, '#fb923c')}
-        ${SL('100,40 112,24 116,40', '#e2e8f0')}${SL('100,64 112,80 116,64', '#e2e8f0')}
-        ${B(48, 36, 46, 32, '#f8fafc', { s: true })}
-        ${B(92, 40, 14, 24, '#f8fafc', { s: true })}
-        ${B(104, 44, 10, 16, '#f8fafc')}
-        ${SL('114,44 130,52 114,60', '#f8fafc')}
-        ${RT(80, 46, 3.5, '#fb923c')}${RT(88, 58, 3.5, '#fb923c')}${RT(98, 50, 3, '#fb923c')}${RT(76, 60, 3, '#fb923c')}
-        ${EY(62, 45, 7)}${EY(62, 60, 7)}
+        ${[['M54 74 C48 84 40 88 34 96', 0], ['M60 76 C58 86 54 92 50 98', 0], ['M68 78 C68 88 68 94 66 98', 0], ['M76 78 C78 88 82 94 86 98', 0], ['M82 76 C88 84 94 88 100 94', 0]].map(([d]) => limbC(d, '#fecdd3', 8)).join('')}
+        ${limbC('M88 70 C102 76 116 70 126 58', '#fecdd3', 7)}
+        <ellipse cx="128" cy="56" rx="5" ry="4" fill="#fda4af" ${ST2}/>
+        ${shape('M54 24 C42 22 34 30 36 42 C44 40 50 36 56 32 Z', '#fecdd3', '#fb7185')}
+        ${shape('M86 24 C98 22 106 30 104 42 C96 40 90 36 84 32 Z', '#fecdd3', '#fb7185')}
+        ${shape('M70 4 C88 18 94 40 90 58 L50 58 C46 40 52 18 70 4 Z', '#fff1f2', '#fda4af',
+          [[64, 22], [74, 30], [66, 40], [78, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#f43f5e" opacity="0.55"/>`).join('') + shine(62, 26, 4, 10, 10))}
+        ${shape('M48 56 C46 70 56 80 70 80 C84 80 94 70 92 56 Z', '#ffe4e6', '#fda4af')}
+        ${eye(61, 64, 7.5)}${eye(80, 64, 7.5)}
+        ${line('M66 75 C69 77 72 77 75 75', 2)}
       </svg>`,
     orca: () => `<svg viewBox="0 0 140 100">
-        ${SL('22,46 4,26 14,26 30,46', '#0f172a')}${SL('22,58 4,78 14,78 30,58', '#0f172a')}
-        ${B(18, 44, 14, 16, '#0f172a')}
-        ${SL('54,33 64,8 72,8 78,33', '#0f172a')}
-        ${B(44, 62, 70, 9, '#f8fafc')}
-        ${B(30, 52, 94, 10, '#1e293b')}
-        ${B(30, 40, 92, 12, '#1e293b', { s: true })}
-        ${B(42, 33, 62, 7, '#1e293b', { s: true })}
-        ${B(120, 42, 8, 20, '#1e293b')}${SL('128,44 134,52 128,60', '#1e293b')}
-        ${B(90, 38, 18, 6, '#f8fafc')}
-        <path d="M108 60 L128 58" stroke="${K}" stroke-width="1.8"/><path d="M110 60 l2 3 l2 -3 l2 3 l2 -3 l2 3 l2 -3 l2 3" stroke="#fff" stroke-width="1.4" fill="none"/>
-        ${SL('62,66 80,66 70,88 56,82', '#0f172a')}
-        ${EY(108, 49, 4.5)}${BR(102, 44, 114, 46)}
+        ${shape('M30 52 C22 42 12 30 4 24 C10 36 12 46 12 52 C12 58 10 68 4 80 C12 72 22 62 30 54 Z', '#334155', '#0f172a')}
+        ${shape('M62 32 C64 20 68 10 74 4 C78 14 80 24 82 32 Z', '#334155', '#0f172a', shine(72, 16, 2, 6, 10))}
+        ${shape('M24 52 C36 34 70 28 104 32 C124 35 136 46 136 54 C134 64 120 70 100 70 C70 72 40 66 24 52 Z', '#334155', '#0f172a',
+          `<path d="M40 62 C70 74 110 72 140 56 L140 100 L40 100 Z" fill="#f8fafc"/>` +
+          `<ellipse cx="102" cy="42" rx="10" ry="4.5" transform="rotate(-8 102 42)" fill="#f8fafc"/>` + shine(76, 37, 20, 3))}
+        ${shape('M76 62 C72 74 76 84 86 88 C88 80 88 72 86 64 Z', '#334155', '#0f172a')}
+        ${eye(114, 48, 5)}${brow('M108 41 C112 39 117 40 120 43')}
+        ${line('M120 60 C126 62 131 60 135 56', 2.2)}
+        <path d="M124 61 l2 3 l2 -3 M129 60 l2 3 l2 -3" fill="#fff" ${ST2} stroke-width="1.2"/>
       </svg>`,
     stingray: () => `<svg viewBox="0 0 140 100">
-        ${TL('M46 50 Q26 46 10 56', '#cbd5e1', 5, '#94a3b8')}${SL('10,56 2,50 4,62', '#a855f7')}
-        ${B(74, 14, 12, 6, '#64748b')}${B(66, 20, 28, 6, '#94a3b8')}${B(58, 26, 44, 6, '#64748b')}${B(50, 32, 60, 6, '#94a3b8')}
-        ${B(44, 38, 72, 6, '#64748b')}${B(42, 44, 76, 12, '#94a3b8', { h: true })}${B(44, 56, 72, 6, '#64748b')}
-        ${B(50, 62, 60, 6, '#94a3b8')}${B(58, 68, 44, 6, '#64748b')}${B(66, 74, 28, 6, '#94a3b8')}${B(74, 80, 12, 6, '#64748b')}
-        ${RT(60, 34, 2.5, '#a855f7')}${RT(60, 66, 2.5, '#a855f7')}${RT(100, 34, 2.5, '#a855f7')}${RT(100, 66, 2.5, '#a855f7')}
-        ${EY(94, 44, 5)}${EY(94, 57, 5)}${BR(89, 37, 100, 39)}
+        ${line('M34 50 C22 52 12 58 4 66', 4.5, 1)}${line('M34 50 C22 52 12 58 4 66', 2, 1, '#cbd5e1')}
+        <path d="M4 66 L0 58 L10 62 Z" fill="#a855f7" ${ST2}/>
+        ${shape('M30 50 C44 30 66 16 84 16 C104 18 124 34 134 50 C124 64 104 82 84 84 C66 84 44 70 30 50 Z', '#cbd5e1', '#64748b',
+          line('M40 50 C70 46 100 46 128 50', 1.8, 0.35) + [[60, 36], [60, 64], [76, 28], [76, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#a855f7" opacity="0.55"/>`).join('') + shine(88, 26, 16, 4, 8))}
+        ${eye(108, 43, 6)}${eye(108, 58, 6)}
+        ${brow('M102 35 C106 33 111 34 114 36')}
       </svg>`,
     dolphin: () => `<svg viewBox="0 0 140 100">
-        ${SL('22,46 6,30 14,30 28,46', '#64748b')}${SL('22,56 6,72 14,72 28,56', '#64748b')}
-        ${B(18, 44, 14, 14, '#64748b')}
-        ${SL('56,33 68,12 76,12 80,33', '#475569')}
-        ${B(40, 60, 62, 7, '#f1f5f9')}
-        ${B(28, 50, 80, 10, '#64748b')}
-        ${B(30, 40, 76, 10, '#64748b', { s: true })}
-        ${B(44, 33, 50, 7, '#64748b', { s: true })}
-        ${B(106, 46, 22, 9, '#64748b')}${SL('128,46 134,50 128,55', '#64748b')}
-        <path d="M108 52 Q118 56 128 52" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-        ${SL('60,62 78,62 70,80 56,76', '#475569')}
-        ${EY(96, 44, 5)}${BR(90, 38, 102, 40)}
+        ${shape('M28 52 C20 44 12 36 4 32 C8 42 10 48 10 54 C10 60 8 66 4 74 C12 70 20 62 28 56 Z', '#94a3b8', '#475569')}
+        ${shape('M64 32 C68 22 74 16 82 14 C80 22 82 28 86 32 Z', '#94a3b8', '#475569')}
+        ${shape('M22 52 C34 36 70 28 98 32 C110 34 118 40 122 44 L134 46 C140 48 140 54 134 56 L120 58 C112 66 98 70 80 70 C54 70 34 64 22 52 Z', '#94a3b8', '#475569',
+          `<path d="M30 60 C60 68 100 70 140 56 L140 100 L30 100 Z" fill="#f1f5f9"/>` + shine(76, 37, 20, 3))}
+        ${shape('M70 62 C66 74 70 82 80 86 C82 78 82 70 80 64 Z', '#94a3b8', '#475569')}
+        ${eye(106, 44, 5.5)}${brow('M100 37 C104 35 109 36 112 38')}
+        ${line('M118 54 C124 57 130 57 136 54', 2.2)}
       </svg>`,
     redcrab: () => `<svg viewBox="0 14 172 96">
-        ${TL('M58 84 L48 96 L44 106', '#dc2626', 6, '#991b1b')}${TL('M70 88 L66 100 L64 108', '#dc2626', 6, '#991b1b')}${TL('M102 88 L106 100 L108 108', '#dc2626', 6, '#991b1b')}${TL('M114 84 L124 96 L128 106', '#dc2626', 6, '#991b1b')}
-        ${B(70, 28, 6, 18, '#dc2626')}${B(96, 28, 6, 18, '#dc2626')}
-        ${B(58, 81, 56, 7, '#b91c1c')}${B(46, 74, 80, 8, '#b91c1c')}${B(40, 63, 92, 12, '#dc2626', { h: true })}
-        ${B(42, 54, 88, 10, '#ef4444', { s: true })}${B(50, 46, 72, 9, '#dc2626', { s: true })}${B(60, 40, 52, 8, '#ef4444', { s: true })}
-        ${EY(73, 26, 6.5)}${EY(99, 26, 6.5)}
-        <path d="M78 70 H94" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>
-        ${B(28, 58, 14, 8, '#dc2626')}${B(18, 48, 12, 26, '#ef4444', { s: true })}${B(4, 42, 18, 8, '#dc2626')}${B(8, 70, 14, 8, '#dc2626')}
-        ${B(130, 58, 14, 8, '#dc2626')}${B(142, 48, 12, 26, '#ef4444', { s: true })}${B(150, 42, 18, 8, '#dc2626')}${B(150, 70, 14, 8, '#dc2626')}
+        ${limbC('M58 80 C50 88 46 96 42 104', '#dc2626')}${limbC('M68 84 C64 92 62 100 60 108', '#dc2626')}${limbC('M104 84 C108 92 110 100 112 108', '#dc2626')}${limbC('M114 80 C122 88 126 96 130 104', '#dc2626')}
+        ${limbC('M48 62 C40 58 34 56 28 52', '#dc2626', 9)}${limbC('M124 62 C132 58 138 56 144 52', '#dc2626', 9)}
+        ${shape('M30 52 C18 40 4 42 2 52 L14 54 L4 60 C8 70 22 68 30 58 Z', '#f87171', '#b91c1c', shine(16, 46, 6, 2))}
+        ${shape('M142 52 C154 40 168 42 170 52 L158 54 L168 60 C164 70 150 68 142 58 Z', '#f87171', '#b91c1c', shine(156, 46, 6, 2))}
+        ${limbC('M76 46 C75 40 74 36 74 30', '#dc2626', 7)}${limbC('M96 46 C97 40 98 36 98 30', '#dc2626', 7)}
+        ${shape('M42 66 C42 48 62 40 86 40 C110 40 130 48 130 66 C130 80 110 88 86 88 C62 88 42 80 42 66 Z', '#f87171', '#b91c1c',
+          [[60, 58], [70, 70], [104, 56], [112, 70], [86, 52]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#7f1d1d" opacity="0.3"/>`).join('') + shine(76, 48, 16, 4))}
+        ${eye(74, 27, 7)}${eye(98, 27, 7)}
+        ${line('M78 72 C83 76 89 76 94 72', 2.4)}
       </svg>`,
     hammerhead: () => `<svg viewBox="0 0 140 100">
-        ${SL('22,46 4,24 14,24 30,46', '#64748b')}${SL('22,56 6,72 14,72 28,56', '#64748b')}
-        ${B(18, 44, 14, 14, '#64748b')}
-        ${SL('52,35 62,10 70,10 76,35', '#64748b')}
-        ${B(34, 60, 66, 8, '#f1f5f9')}
-        ${B(26, 50, 78, 10, '#94a3b8')}
-        ${B(28, 40, 76, 10, '#94a3b8', { s: true })}
-        ${B(40, 34, 50, 6, '#94a3b8', { s: true })}
-        <path d="M84 42 V56 M89 42 V56 M94 42 V56" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
-        ${SL('56,64 74,64 66,84 52,80', '#64748b')}
-        ${B(100, 40, 8, 22, '#94a3b8')}
-        ${B(106, 20, 20, 60, '#64748b', { s: true })}
-        ${EY(116, 28, 5)}${EY(116, 72, 5)}
-        <path d="M108 52 H124" stroke="${K}" stroke-width="1.8"/><path d="M110 52 l2 3 l2 -3 l2 3 l2 -3 l2 3 l2 -3" stroke="#fff" stroke-width="1.4" fill="none"/>
-        ${BR(110, 38, 124, 42)}
+        ${shape('M28 50 C20 38 12 26 6 18 C10 32 12 44 12 52 C12 58 10 64 6 72 C14 66 22 58 28 54 Z', '#94a3b8', '#475569')}
+        ${shape('M56 36 C60 22 66 12 74 6 C76 16 78 26 80 35 Z', '#94a3b8', '#475569')}
+        ${shape('M22 52 C36 38 70 32 100 36 C106 37 110 40 112 44 L112 60 C108 64 102 66 96 66 C66 70 38 64 22 52 Z', '#94a3b8', '#475569',
+          `<path d="M28 58 C60 66 90 68 120 60 L120 100 L28 100 Z" fill="#f1f5f9"/>` + shine(70, 41, 18, 3))}
+        ${line('M90 42 C88 48 88 54 90 60', 1.8, 0.5)}${line('M95 42 C93 48 93 54 95 60', 1.8, 0.5)}${line('M100 42 C98 48 98 54 100 60', 1.8, 0.5)}
+        ${shape('M64 62 C60 72 62 80 70 86 C74 78 74 70 74 64 Z', '#94a3b8', '#475569')}
+        ${shape('M108 40 C112 30 116 20 122 18 C128 16 132 22 130 30 L128 50 L130 70 C132 78 128 84 122 82 C116 80 112 70 108 60 Z', '#a3b1c6', '#475569', shine(120, 28, 2.5, 5, 0))}
+        ${eye(122, 27, 5.5)}${eye(122, 73, 5.5)}
+        ${line('M114 55 C118 57 122 57 126 55', 2.2)}
       </svg>`,
-    biglobster: () => `<svg viewBox="0 -6 180 136">
-        ${ANT('M124 56 Q100 8 56 6')}${ANT('M130 58 Q154 30 178 26')}
-        ${SL('24,62 2,52 12,68', '#dc2626')}${SL('24,67 0,73 24,79', '#dc2626')}${SL('24,84 2,94 12,78', '#dc2626')}
-        ${TL('M86 82 L76 96 L72 112', '#64748b', 6, '#facc15')}${TL('M98 84 L94 98 L94 114', '#64748b', 6, '#facc15')}${TL('M110 84 L114 98 L118 112', '#64748b', 6, '#facc15')}${TL('M120 82 L130 94 L136 108', '#64748b', 6, '#facc15')}
-        ${B(18, 64, 12, 18, '#1d4ed8', { s: true })}
-        ${B(28, 62, 14, 22, '#f1f5f9', { s: true })}
-        ${B(40, 60, 14, 26, '#1d4ed8', { s: true })}
-        ${B(52, 58, 14, 30, '#f1f5f9', { s: true })}
-        ${B(64, 56, 14, 32, '#1d4ed8', { s: true })}
-        ${SL('82,56 88,40 94,56', '#facc15')}${SL('96,56 102,36 108,56', '#facc15')}${SL('110,56 116,42 122,56', '#facc15')}
-        ${B(76, 72, 46, 12, '#f1f5f9', { h: true })}
-        ${B(76, 64, 46, 8, '#dc2626')}
-        ${B(76, 54, 46, 10, '#f1f5f9')}
-        ${SL('132,58 150,64 132,70', '#facc15')}
-        ${B(118, 54, 16, 26, '#dc2626', { s: true })}
-        ${VS(119, 60, 13, 7)}${BR(118, 55, 133, 58)}
-        <g class="claw-top">
-          ${B(126, 46, 14, 8, '#64748b', { h: true })}${B(136, 34, 10, 18, '#1d4ed8')}
-          ${B(142, 22, 20, 22, '#1d4ed8', { s: true })}
-          ${SL('158,22 180,16 162,32', '#facc15')}${SL('158,36 178,44 158,44', '#facc15')}
-          ${RT(141, 50, 3, '#facc15')}
+    megalodon: () => `<svg viewBox="0 0 180 130">
+        ${shape('M32 64 C22 50 12 34 4 18 C16 26 28 40 36 54 Z', '#475569', '#1e293b')}
+        ${shape('M32 66 C22 76 14 90 6 104 C18 96 28 84 36 74 Z', '#475569', '#1e293b')}
+        ${shape('M82 32 C86 18 94 8 108 2 C106 14 108 24 112 32 Z', '#64748b', '#1e293b', line('M96 10 C98 18 100 24 104 30', 1.6, 0.6, '#cbd5e1'))}
+        ${shape('M18 66 C34 42 80 28 126 31 C150 33 168 46 174 60 C172 76 152 90 122 96 C82 102 40 90 18 66 Z', '#64748b', '#1e293b',
+          `<path d="M40 80 C80 92 130 92 178 70 L178 130 L40 130 Z" fill="#cbd5e1"/>` +
+          ['M104 44 C100 52 100 62 104 70', 'M110 44 C106 52 106 62 110 70', 'M116 44 C112 52 112 62 116 70'].map(d => line(d, 2, 0.6)).join('') +
+          line('M66 46 L76 54 M70 44 L72 56', 2, 0.55, '#e2e8f0') + shine(96, 36, 26, 4))}
+        ${shape('M96 84 C92 98 98 112 112 120 C114 108 114 96 110 86 Z', '#64748b', '#1e293b')}
+        <g class="chomp">
+          <path d="M128 66 C140 62 158 62 172 64 C166 78 152 86 134 86 C130 80 128 74 128 66 Z" fill="#7f1d1d" ${ST}/>
+          <path d="M132 85 C144 84 156 80 166 72" stroke="#be123c" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>
+          ${[132, 138, 144, 150, 156, 162].map(x => `<path d="M${x} 65 L${x + 3} 73 L${x + 6} 64.5 Z" fill="#fff" ${ST2} stroke-width="1.4"/>`).join('')}
+          ${[136, 142, 148, 154, 160].map((x, i) => `<path d="M${x} ${85 - i * 2} L${x + 3} ${77 - i * 2} L${x + 6} ${84 - i * 2} Z" fill="#fff" ${ST2} stroke-width="1.4"/>`).join('')}
         </g>
-        <g class="claw-bot">
-          ${B(126, 76, 14, 8, '#64748b', { h: true })}${B(136, 74, 10, 18, '#dc2626')}
-          ${B(142, 80, 20, 22, '#dc2626')}
-          ${SL('158,82 178,76 158,90', '#facc15')}${SL('158,94 180,104 160,104', '#facc15')}
-          ${RT(141, 80, 3, '#facc15')}
-        </g>
+        <circle cx="140" cy="50" r="8" fill="#fde047" opacity="0.35"/>
+        <circle cx="140" cy="50" r="6" fill="#fde047" ${ST2}/>
+        <ellipse cx="141" cy="50" rx="1.8" ry="4.6" fill="#111827"/>
+        <path d="M128 40 L150 46" stroke="${OL}" stroke-width="4.5" stroke-linecap="round"/>
       </svg>`
   };
 
@@ -2436,15 +2385,15 @@
       svg: ART.hammerhead
     },
     {
-      id: 'biglobster', name: 'BIG LOBSTER', role: '12-in-1 BOSS', hp: 132, bossHp: 150, atk: 21, isBoss: true,
-      colors: ['#f1f5f9', '#1d4ed8', '#dc2626', '#facc15', '#64748b'],
+      id: 'megalodon', name: 'MEGALODON', role: 'Raja Purba (BOSS)', hp: 132, bossHp: 150, atk: 21, isBoss: true,
+      colors: ['#64748b', '#1e293b', '#cbd5e1', '#7f1d1d', '#fde047'],
       skills: [
-        { name: 'Capit Raksasa', type: 'atk', power: 18, anim: 'smash', desc: 'Hantaman capit raksasa 12-in-1' },
-        { name: 'Zirah 12-in-1', type: 'buff', buff: 'shield', anim: 'buff', desc: '🛡️ Tahan 2 serangan (-50%)' },
-        { name: 'Hantaman Palung', type: 'atk', power: 14, status: 'defDown', anim: 'smash', desc: '💔 Musuh terima +25% (2 serangan)' },
-        { name: 'MEGA LOBSTER CANNON!', type: 'ulti', power: 42, anim: 'beam', desc: 'ULTI: Tembakan meriam raksasa!' }
+        { name: 'Gigitan Purba', type: 'atk', power: 18, anim: 'smash', desc: 'Gigitan rahang raksasa' },
+        { name: 'Kulit Purba', type: 'buff', buff: 'shield', anim: 'buff', desc: '🛡️ Tahan 2 serangan (-50%)' },
+        { name: 'Hantaman Ekor', type: 'atk', power: 14, status: 'defDown', anim: 'smash', desc: '💔 Musuh terima +25% (2 serangan)' },
+        { name: 'MEGA CHOMP!', type: 'ulti', power: 42, anim: 'beam', desc: 'ULTI: Terjangan rahang purba!' }
       ],
-      svg: ART.biglobster
+      svg: ART.megalodon
     }
   ];
 
@@ -2525,8 +2474,8 @@
 
     if (typeof renderAccount === 'function') renderAccount();
     $('boss-status-text').textContent = saveData.bossUnlocked
-      ? '🔓 Big Lobster: TERBUKA & Bisa Dimainkan!'
-      : '🔒 Big Lobster: Tamatkan Mode Adventure';
+      ? '🔓 Megalodon: TERBUKA & Bisa Dimainkan!'
+      : '🔒 Megalodon: Tamatkan Mode Adventure';
   }
 
   // ================= CHARACTER SELECT =================
@@ -2631,8 +2580,8 @@
           ${tags}
           <div style="width:94px;height:62px;flex-shrink:0">${ch.svg()}</div>
           <div style="flex:1;text-align:left">
-            <div style="font-size:14px;font-weight:700;color:#fff;text-shadow:0 2px 0 #0b2545">${locked ? '🔒 ' : '👑 '}${ch.name} (12-in-1)</div>
-            <div style="font-size:11px;color:#fff6d6;font-weight:600;text-shadow:0 1px 0 rgba(11,37,69,0.5)">${locked ? 'Kalahkan Final Boss di Mode Adventure untuk membuka!' : `HP ${ch.hp} • ATK ${ch.atk} • MEGA LOBSTER CANNON!`}</div>
+            <div style="font-size:14px;font-weight:700;color:#fff;text-shadow:0 2px 0 #0b2545">${locked ? '🔒 ' : '👑 '}${ch.name}</div>
+            <div style="font-size:11px;color:#fff6d6;font-weight:600;text-shadow:0 1px 0 rgba(11,37,69,0.5)">${locked ? 'Kalahkan Final Boss di Mode Adventure untuk membuka!' : `HP ${ch.hp} • ATK ${ch.atk} • MEGA CHOMP!`}</div>
           </div>
         `;
       } else {
@@ -2748,7 +2697,7 @@
 
     if (gameMode === 'adventure') {
       if (saveData.advStage >= 12) {
-        p2Id = 'biglobster';
+        p2Id = 'megalodon';
         isBossFight = true;
       } else {
         p2Id = ROSTER[saveData.advStage].id;
@@ -3324,14 +3273,14 @@
           persist();
 
           $('modal-badge').textContent = '👑 JUARA SAMUDRA!';
-          $('modal-title').textContent = 'BIG LOBSTER DIKALAHKAN!';
-          $('modal-msg').textContent = `${winner.name} berhasil menaklukkan Final Boss 12-in-1!`;
+          $('modal-title').textContent = 'MEGALODON DIKALAHKAN!';
+          $('modal-msg').textContent = `${winner.name} berhasil menaklukkan Final Boss Megalodon!`;
           unlockBox.style.display = 'block';
           unlockBox.textContent = firstUnlock
-            ? '🎉 KARAKTER BARU TERBUKA! BIG LOBSTER (12-in-1) kini bisa dimainkan di semua mode!'
-            : '👑 Kamu kembali menaklukkan BIG LOBSTER! Karakter Boss tetap terbuka di semua mode!';
+            ? '🎉 KARAKTER BARU TERBUKA! MEGALODON kini bisa dimainkan di semua mode!'
+            : '👑 Kamu kembali menaklukkan MEGALODON! Karakter Boss tetap terbuka di semua mode!';
 
-          addModalBtn(btns, '🔥 Mainkan BIG LOBSTER Sekarang!', 'btn-primary gold', () => {
+          addModalBtn(btns, '🔥 Mainkan MEGALODON Sekarang!', 'btn-primary gold', () => {
             modal.classList.remove('show');
             openSelect('cpu');
           });
@@ -3343,7 +3292,7 @@
           $('modal-badge').textContent = `STAGE ${saveData.advStage}/12 SELESAI!`;
           $('modal-title').textContent = `${winner.name} Menang!`;
           $('modal-msg').textContent = saveData.advStage >= 12
-            ? 'Semua 12 hewan laut telah dikalahkan! FINAL BOSS BIG LOBSTER menantimu!'
+            ? 'Semua 12 hewan laut telah dikalahkan! FINAL BOSS MEGALODON menantimu!'
             : `Luar biasa! Lanjutkan petualanganmu ke Stage ${saveData.advStage + 1}/12!`;
 
           addModalBtn(btns, saveData.advStage >= 12 ? '🔥 Tantang FINAL BOSS!' : 'Lanjut Stage Berikutnya ➡️', 'btn-primary gold', () => {
@@ -3458,8 +3407,8 @@
   $('btn-reset-save').addEventListener('click', () => {
     SFX.click();
     const msg = cloudUser
-      ? 'Reset semua progres (Adventure, Big Lobster & statistik) — termasuk yang tersimpan online di akunmu?'
-      : 'Reset semua progres Mode Adventure, statistik, dan kunci kembali Big Lobster?';
+      ? 'Reset semua progres (Adventure, Megalodon & statistik) — termasuk yang tersimpan online di akunmu?'
+      : 'Reset semua progres Mode Adventure, statistik, dan kunci kembali Megalodon?';
     if (confirm(msg)) {
       saveData = defaultSave();
       persist();
