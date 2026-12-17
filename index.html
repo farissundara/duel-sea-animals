@@ -1732,9 +1732,134 @@
   /* Megalodon jaw chomp */
   .chomp { transform-origin: 132px 66px; animation: chomp 1.6s ease-in-out infinite; }
   @keyframes chomp { 0%, 100% { transform: scaleY(1); } 45% { transform: scaleY(0.72); } 55% { transform: scaleY(0.72); } }
+
+  /* ===== Turn marker above the active fighter ===== */
+  .turn-marker {
+    position: absolute; left: 50%; bottom: calc(100% - 4px); z-index: 6;
+    display: none; flex-direction: column; align-items: center;
+    transform: translateX(-50%); pointer-events: none;
+    animation: markerBob 0.9s ease-in-out infinite;
+  }
+  .fighter-slot.my-turn .turn-marker { display: flex; }
+  .tm-text {
+    font-size: clamp(11px, 3.2vw, 14px); font-weight: 700; white-space: nowrap; color: #fff;
+    padding: 3px 10px; border-radius: 999px; border: 3px solid var(--ink);
+    box-shadow: 0 3px 0 var(--ink); letter-spacing: 0.3px;
+  }
+  .tm-arrow { font-size: 18px; line-height: 0.9; margin-top: -1px; -webkit-text-stroke: 2px var(--ink); }
+  .fighter-slot.p1 .tm-text { background: var(--p1); }
+  .fighter-slot.p2 .tm-text { background: var(--p2); }
+  .fighter-slot.p1 .tm-arrow { color: var(--p1); }
+  .fighter-slot.p2 .tm-arrow { color: var(--p2); }
+  @keyframes markerBob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
+  .fighter-slot.my-turn .fighter-shadow::after { animation: ringPulse 1s ease-in-out infinite; }
+  @keyframes ringPulse { 50% { transform: scale(1.18); opacity: 1; } }
+
+  /* ===== Banner buttons ===== */
+  .stage-banner { gap: 6px; }
+  .turn-counter { margin-right: auto; }
+  .banner-btns { display: flex; gap: 6px; flex: none; }
+  .stage-pill, .turn-counter { white-space: nowrap; }
+  .hud-row { grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr); }
+  @media (max-width: 400px) {
+    .mp-txt { display: none; }
+    .fighter-hud.active-turn .turn-pill { display: none; }
+    .game-subtitle { font-size: 12px; }
+    .stage-pill { font-size: 10px; padding: 2px 8px; }
+    .stage-banner { padding-right: 44px; }
+    .hud-row { grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); gap: 4px; }
+    .vs-circle { transform: scale(0.82); }
+    .hud-name-line { font-size: 10.5px; }
+  }
+  .mini-pill {
+    min-height: 32px; min-width: 36px; padding: 2px 10px; border-radius: 999px;
+    background: #fff; border: 2.5px solid var(--ink); color: var(--ink);
+    font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 0 var(--ink);
+  }
+  .mini-pill:active { transform: translateY(2px); box-shadow: none; }
+
+  /* ===== One control panel per player ===== */
+  .duel-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .side-panel {
+    display: flex; flex-direction: column; gap: 6px; padding: 6px;
+    border-radius: 16px; border: 3px solid var(--ink); background: #fff;
+    transition: filter 0.2s, opacity 0.2s, box-shadow 0.2s;
+  }
+  .side-panel.p1 { background: #dbeafe; }
+  .side-panel.p2 { background: #ffe4e6; }
+  .side-panel.active.p1 { box-shadow: 0 0 0 3px var(--p1), 0 0 16px rgba(58,134,255,0.75); }
+  .side-panel.active.p2 { box-shadow: 0 0 0 3px var(--p2), 0 0 16px rgba(255,77,109,0.75); }
+  .side-panel.waiting { filter: grayscale(0.85) brightness(0.62); opacity: 0.8; }
+  .side-panel.waiting .skill-btn:disabled, .side-panel.waiting .pearl-btn:disabled { opacity: 1; filter: none; }
+  .panel-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .panel-tag {
+    flex: none; font-size: 11px; font-weight: 700; color: #fff; padding: 1px 8px;
+    border-radius: 999px; border: 2px solid var(--ink);
+  }
+  .side-panel.p1 .panel-tag { background: var(--p1); }
+  .side-panel.p2 .panel-tag { background: var(--p2); }
+  .panel-state { font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side-panel.active .panel-state { animation: blinkTurn 0.9s ease-in-out infinite; }
+  .panel-skills { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .side-panel .skill-btn {
+    min-height: 52px; padding: 4px 4px 5px 5px; gap: 3px; border-radius: 12px; border-width: 2.5px;
+    box-shadow: 0 3px 0 var(--ink); justify-content: space-between; align-items: flex-start; font-family: inherit;
+  }
+  .skill-name {
+    position: relative; z-index: 1; font-size: clamp(10px, 2.75vw, 13px); font-weight: 700; line-height: 1.15;
+    text-shadow: 0 1.5px 0 rgba(11, 37, 69, 0.55); overflow-wrap: break-word; hyphens: auto;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .side-panel .skill-pwr { position: relative; z-index: 1; font-size: clamp(9px, 2.5vw, 10.5px); }
+  .side-panel .pearl-btn { flex: none; min-height: 36px; padding: 4px 6px; font-size: clamp(11px, 3vw, 13px); border-radius: 12px; border-width: 2.5px; box-shadow: 0 3px 0 var(--ink); font-family: inherit; }
+  .side-panel.waiting .skill-btn.ulti.ready { animation: none; }
+
+  /* ===== Fit any phone height ===== */
+  #screen-battle .arena { min-height: 150px; }
+  @media (max-height: 760px) {
+    .sf-hud { padding: 6px 8px; }
+    .stage-banner { margin-bottom: 4px; }
+    .battle-bottom { padding: 7px 8px 9px; gap: 7px; }
+    .rpg-dialog { min-height: 40px; font-size: 12.5px; padding: 5px 10px; }
+  }
+  @media (max-height: 640px) {
+    .fighter-sprite { width: 104px; height: 86px; }
+    .fighter-slot.giant-fighter .fighter-sprite { width: 150px; height: 122px; }
+    .side-panel .skill-btn { min-height: 46px; }
+    .side-panel .pearl-btn { min-height: 32px; }
+    .rpg-dialog { min-height: 36px; font-size: 12px; line-height: 1.25; }
+    .ulti-row { display: none; }
+    #screen-battle .arena { min-height: 130px; padding-bottom: 16px; }
+  }
+  @media (max-height: 560px) {
+    .fighter-sprite { width: 88px; height: 72px; }
+    .fighter-slot.giant-fighter .fighter-sprite { width: 124px; height: 100px; }
+    .side-panel .skill-btn { min-height: 42px; }
+  }
+  @media (max-width: 340px) {
+    .battle-bottom { padding-left: 6px; padding-right: 6px; }
+    .duel-panels { gap: 6px; }
+    .side-panel { padding: 4px; }
+    .stage-pill { font-size: 9px; }
+    .panel-skills { gap: 5px; }
+    .fighter-sprite { width: 100px; height: 84px; }
+    .mini-pill { padding: 2px 8px; }
+  }
+  /* Phone turned sideways: ask to rotate (game is built for portrait) */
+  .rotate-hint { display: none; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .rotate-hint {
+      display: flex; position: fixed; inset: 0; z-index: 999; flex-direction: column; gap: 10px;
+      align-items: center; justify-content: center; text-align: center; padding: 24px;
+      background: linear-gradient(180deg, #22b8e8, #0b5d99); color: #fff; font-size: 18px; font-weight: 700;
+    }
+    .rotate-hint .rh-icon { font-size: 48px; animation: rhTurn 1.6s ease-in-out infinite; }
+    @keyframes rhTurn { 50% { transform: rotate(-90deg); } }
+  }
 </style>
 </head>
 <body>
+<div class="rotate-hint"><div class="rh-icon">📱</div><div>Putar HP ke posisi tegak<br>untuk bermain</div></div>
 <div id="app">
   <!-- Animated Ocean Background -->
   <div class="ocean-bg" id="ocean-bg">
@@ -1831,6 +1956,10 @@
       <div class="stage-banner">
         <span class="stage-pill" id="stage-pill">DUEL 2 PEMAIN</span>
         <span class="turn-counter" id="turn-counter">Giliran 1</span>
+        <span class="banner-btns">
+          <button type="button" class="mini-pill" id="btn-status-help" title="Panduan status">❔</button>
+          <button type="button" class="mini-pill" id="btn-battle-menu">🏠<span class="mp-txt"> Menu</span></button>
+        </span>
       </div>
 
       <div class="hud-row">
@@ -1904,12 +2033,14 @@
 
       <!-- P1 Fighter -->
       <div class="fighter-slot p1" id="slot-p1">
+        <div class="turn-marker" id="marker-p1"><span class="tm-text" id="marker-p1-text">GILIRAN</span><span class="tm-arrow">▼</span></div>
         <div class="fighter-sprite" id="sprite-p1"></div>
         <div class="fighter-shadow"></div>
       </div>
 
       <!-- P2 Fighter -->
       <div class="fighter-slot p2" id="slot-p2">
+        <div class="turn-marker" id="marker-p2"><span class="tm-text" id="marker-p2-text">GILIRAN</span><span class="tm-arrow">▼</span></div>
         <div class="fighter-sprite" id="sprite-p2"></div>
         <div class="fighter-shadow"></div>
       </div>
@@ -1929,11 +2060,17 @@
     <!-- Bottom RPG Dialog & Menu -->
     <div class="battle-bottom">
       <div class="rpg-dialog" id="rpg-dialog">Pertarungan dimulai! Pilih jurusmu!</div>
-      <div class="skills-grid" id="skills-grid"></div>
-      <div class="item-row">
-        <button type="button" class="pearl-btn" id="btn-pearl">🦪 Mutiara HP (+30) • Sisa 2</button>
-        <button type="button" class="menu-mini-btn" id="btn-status-help" title="Panduan status">❔</button>
-        <button type="button" class="menu-mini-btn" id="btn-battle-menu">🏠 Menu</button>
+      <div class="duel-panels" id="duel-panels">
+        <div class="side-panel p1" id="panel-p1">
+          <div class="panel-head"><span class="panel-tag">P1</span><span class="panel-state" id="panel-p1-state">Giliranmu</span></div>
+          <div class="panel-skills" id="skills-p1"></div>
+          <button type="button" class="pearl-btn" id="pearl-p1" data-side="p1">🦪 +30 HP • 2</button>
+        </div>
+        <div class="side-panel p2" id="panel-p2">
+          <div class="panel-head"><span class="panel-tag">P2</span><span class="panel-state" id="panel-p2-state">Menunggu</span></div>
+          <div class="panel-skills" id="skills-p2"></div>
+          <button type="button" class="pearl-btn" id="pearl-p2" data-side="p2">🦪 +30 HP • 2</button>
+        </div>
       </div>
     </div>
   </section>
@@ -2795,6 +2932,11 @@
       const f = battle[side];
       const hud = $('hud-' + side);
       hud.classList.toggle('active-turn', !battle.over && battle.turn === side);
+      const isTurn = !battle.over && battle.turn === side;
+      $('slot-' + side).classList.toggle('my-turn', isTurn);
+      $('marker-' + side + '-text').textContent = side === 'p1'
+        ? (gameMode === 'pvp' ? 'GILIRAN P1' : 'GILIRANMU')
+        : (gameMode === 'pvp' ? 'GILIRAN P2' : (f.isBossFight || f.isBoss ? 'GILIRAN BOSS' : 'GILIRAN CPU'));
 
       const labelPrefix = side === 'p1' ? 'P1: ' : (gameMode === 'pvp' ? 'P2: ' : (f.isBossFight ? 'BOSS: ' : 'CPU: '));
       $('hud-' + side + '-name').textContent = labelPrefix + f.name;
@@ -2823,44 +2965,42 @@
   }
 
   function renderSkillButtons() {
-    const grid = $('skills-grid');
-    const pearlBtn = $('btn-pearl');
-
     const isCpuTurn = (gameMode !== 'pvp' && battle.turn === 'p2');
-    const active = battle[battle.turn];
-    const disableAll = battle.over || isAnimating || isCpuTurn;
+    ['p1', 'p2'].forEach(side => {
+      const f = battle[side];
+      const mine = !battle.over && battle.turn === side;
+      const cpuSide = gameMode !== 'pvp' && side === 'p2';
+      const locked = !mine || battle.over || isAnimating || cpuSide || (isCpuTurn && side === 'p2');
+      const panel = $('panel-' + side);
+      panel.classList.toggle('active', mine);
+      panel.classList.toggle('waiting', !mine);
+      panel.querySelector('.panel-tag').textContent = side === 'p1' ? 'P1' : (gameMode === 'pvp' ? 'P2' : (f.isBossFight || f.isBoss ? 'BOSS' : 'CPU'));
+      $('panel-' + side + '-state').textContent = battle.over ? 'Selesai' : (mine ? (cpuSide ? 'Sedang berpikir…' : 'Giliranmu!') : 'Tunggu');
 
-    grid.innerHTML = '';
-    active.skills.forEach((sk, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      const isUlti = sk.type === 'ulti';
-      const ultiReady = active.ulti >= 100;
-      const cd = active.cd[idx] || 0;
-      btn.className = 'skill-btn t-' + sk.type + (isUlti ? ' ulti' + (ultiReady ? ' ready' : '') : '') + (cd > 0 ? ' on-cd' : '');
-      btn.disabled = disableAll || (isUlti && !ultiReady) || cd > 0;
-
-      const stIcon = sk.status ? ' ' + STATUS_INFO[sk.status].icon : '';
-      let tag = '';
-      if (cd > 0) tag = `⏳ ${cd} giliran`;
-      else if (sk.type === 'atk') tag = `PWR ${sk.power}${stIcon}`;
-      else if (sk.type === 'ulti') tag = ultiReady ? `SIAP!${stIcon}` : `${active.ulti}%`;
-      else if (sk.type === 'heal') tag = `+${sk.heal} HP`;
-      else tag = `${STATUS_INFO[sk.buff].icon} BUFF`;
-
-      btn.innerHTML = `
-        <div class="skill-top">
-          <span>${isUlti ? '⚡ ' : ''}${sk.name}</span>
+      const grid = $('skills-' + side);
+      grid.innerHTML = f.skills.map((sk, idx) => {
+        const isUlti = sk.type === 'ulti';
+        const ultiReady = f.ulti >= 100;
+        const cd = f.cd[idx] || 0;
+        const stIcon = sk.status ? ' ' + STATUS_INFO[sk.status].icon : '';
+        let tag = '';
+        if (cd > 0) tag = `⏳ ${cd}`;
+        else if (sk.type === 'atk') tag = `PWR ${sk.power}${stIcon}`;
+        else if (sk.type === 'ulti') tag = ultiReady ? `SIAP!${stIcon}` : `${f.ulti}%`;
+        else if (sk.type === 'heal') tag = `+${sk.heal} HP`;
+        else tag = `${STATUS_INFO[sk.buff].icon} BUFF`;
+        const cls = 'skill-btn t-' + sk.type + (isUlti ? ' ulti' + (ultiReady && mine ? ' ready' : '') : '') + (cd > 0 ? ' on-cd' : '');
+        const dis = locked || (isUlti && !ultiReady) || cd > 0;
+        return `<button type="button" class="${cls}" data-side="${side}" data-idx="${idx}" title="${sk.desc.replace(/"/g, '&quot;')}"${dis ? ' disabled' : ''}>
+          <span class="skill-name">${isUlti ? '⚡ ' : ''}${sk.name}</span>
           <span class="skill-pwr">${tag}</span>
-        </div>
-        <div class="skill-desc">${cd > 0 ? 'Sedang jeda — bisa dipakai lagi giliran berikutnya' : sk.desc}</div>
-      `;
-      btn.addEventListener('click', () => executeAction(battle.turn, idx));
-      grid.appendChild(btn);
-    });
+        </button>`;
+      }).join('');
 
-    pearlBtn.textContent = `🦪 Mutiara HP (+${RULES.pearlHeal}) • Sisa ${active.pearls}`;
-    pearlBtn.disabled = disableAll || active.pearls <= 0 || active.hp >= active.maxHp;
+      const pearl = $('pearl-' + side);
+      pearl.textContent = `🦪 +${RULES.pearlHeal} HP • ${f.pearls}`;
+      pearl.disabled = locked || f.pearls <= 0 || f.hp >= f.maxHp;
+    });
   }
 
   // ================= VISUAL FX HELPERS =================
@@ -3448,10 +3588,13 @@
     startBattle();
   });
 
-  $('btn-pearl').addEventListener('click', () => {
-    if (battle && !battle.over && !isAnimating) {
-      executeAction(battle.turn, 'pearl');
-    }
+  $('duel-panels').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled || !battle || battle.over || isAnimating) return;
+    const side = b.dataset.side;
+    if (side !== battle.turn || (gameMode !== 'pvp' && side === 'p2')) return;
+    if (b.classList.contains('pearl-btn')) executeAction(side, 'pearl');
+    else if (b.dataset.idx != null) executeAction(side, +b.dataset.idx);
   });
 
   // Tap a status chip -> explain it
