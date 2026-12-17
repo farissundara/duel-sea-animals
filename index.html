@@ -1712,6 +1712,10 @@
     box-shadow: 0 2px 0 rgba(11, 37, 69, 0.35);
   }
   .gsi-btn:active { transform: translateY(2px); box-shadow: none; }
+  .notice-actions { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 12px; }
+  .notice-actions:empty { display: none; }
+  .notice-actions a, .notice-actions button { display: block; width: 100%; min-height: 48px; padding: 12px; border-radius: 14px; border: 3px solid var(--ink); background: #fff; color: var(--ink); font-family: inherit; font-weight: 700; font-size: 16px; line-height: 1.2; text-decoration: none; text-align: center; box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
+  .notice-actions .primary { background: #2563eb; color: #fff; }
   .acc-btn {
     flex-shrink: 0;
     background: #fff;
@@ -1940,6 +1944,7 @@
       <div class="modal-badge" id="notice-badge">INFO</div>
       <h2 class="modal-title notice-title" id="notice-title"></h2>
       <p class="modal-msg" id="notice-msg"></p>
+      <div class="notice-actions" id="notice-actions"></div>
       <button type="button" class="btn-primary gold" id="btn-notice-ok">Oke</button>
     </div>
   </div>
@@ -3564,14 +3569,25 @@
     }
   }
 
-  function showNotice(title, msg, badge = 'INFO') {
+  function showNotice(title, msg, badge = 'INFO', actions = '') {
+    $('notice-actions').innerHTML = actions;
     $('notice-badge').textContent = badge;
     $('notice-title').textContent = title;
     $('notice-msg').textContent = msg;
     $('notice-modal').classList.add('show');
   }
 
-  const IN_APP_BROWSER = /FBAN|FBAV|Instagram|Line\/|WhatsApp|TikTok|musical_ly|; wv\)/i.test(navigator.userAgent);
+  const UA = navigator.userAgent;
+  const IS_ANDROID = /Android/i.test(UA);
+  const IN_APP_BROWSER = /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|TikTok|musical_ly|Snapchat|Twitter|GSA\/|; wv\)/i.test(UA) ||
+    (/(iPhone|iPad|iPod)/i.test(UA) && /AppleWebKit/i.test(UA) && !/Safari/i.test(UA));
+  const GAME_URL = location.href.split('#')[0].split('?')[0];
+
+  function openInBrowserActions() {
+    const chromeIntent = 'intent://' + GAME_URL.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+    return (IS_ANDROID ? `<a class="primary" href="${chromeIntent}">🌐 Buka di Chrome</a>` : '') +
+      `<button type="button" id="btn-copy-link">📋 Salin Link Game</button>`;
+  }
 
   async function doLogin() {
     const C = window.CloudSave;
@@ -3584,7 +3600,10 @@
       return;
     }
     if (IN_APP_BROWSER) {
-      showNotice('Buka di Chrome / Safari', 'Google tidak mengizinkan login dari browser di dalam aplikasi (WhatsApp, Instagram, dll). Ketuk menu ⋮ lalu pilih "Buka di Chrome" atau "Buka di Browser".', '🌐 BROWSER');
+      showNotice('Buka di Chrome / Safari', IS_ANDROID
+        ? 'Google tidak mengizinkan login dari browser di dalam aplikasi (WhatsApp, Instagram, dll). Ketuk "Buka di Chrome" di bawah, lalu tekan Masuk lagi.'
+        : 'Google tidak mengizinkan login dari browser di dalam aplikasi (WhatsApp, Instagram, dll). Salin link di bawah, buka Safari, tempel link-nya, lalu tekan Masuk lagi.',
+        '🌐 BROWSER', openInBrowserActions());
       return;
     }
     try {
@@ -3592,12 +3611,16 @@
     } catch (e) {
       const code = (e && e.code) || '';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      if (code === 'auth/unauthorized-domain') {
+      if (code === 'auth/popup-blocked') {
+        showNotice('Jendela login terblokir', 'Browser menahan jendela login Google. Ketuk Masuk sekali lagi; jika masih terblokir, izinkan pop-up untuk situs ini di pengaturan browser.', '🔐 LOGIN');
+      } else if (code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/web-storage-unsupported') {
+        showNotice('Browser tidak mendukung login', 'Buka game ini di Chrome atau Safari biasa (bukan mode samaran / browser aplikasi), lalu tekan Masuk lagi.', '🌐 BROWSER', openInBrowserActions());
+      } else if (code === 'auth/unauthorized-domain') {
         showNotice('Domain belum diizinkan', 'Alamat situs ini belum didaftarkan di Firebase Console › Authentication › Settings › Authorized domains.', '⚙️ PENGATURAN');
       } else if (code === 'auth/network-request-failed') {
         showNotice('Koneksi terputus', 'Login butuh internet. Coba lagi saat sinyal stabil.', '📴 OFFLINE');
       } else {
-        showNotice('Login gagal', 'Terjadi kendala saat masuk dengan Google. Coba lagi sebentar lagi.', '⚠️ GAGAL');
+        showNotice('Login gagal', 'Terjadi kendala saat masuk dengan Google. Coba lagi sebentar lagi.' + (code ? ' (kode: ' + code + ')' : ''), '⚠️ GAGAL');
         console.warn('Login error', e);
       }
     }
@@ -3647,6 +3670,12 @@
   $('account-box').addEventListener('click', (e) => {
     if (e.target.closest('#btn-login')) { SFX.click(); doLogin(); }
     else if (e.target.closest('#btn-logout')) { SFX.click(); doLogout(); }
+  });
+  $('notice-actions').addEventListener('click', async (e) => {
+    if (!e.target.closest('#btn-copy-link')) return;
+    const b = e.target.closest('#btn-copy-link');
+    try { await navigator.clipboard.writeText(GAME_URL); b.textContent = '✅ Link tersalin!'; }
+    catch (err) { b.textContent = GAME_URL; }
   });
   $('btn-notice-ok').addEventListener('click', () => { SFX.click(); $('notice-modal').classList.remove('show'); });
   window.addEventListener('online', () => { if (cloudUser) persist(); });
@@ -3726,15 +3755,8 @@
       provider.setCustomParameters({ prompt: 'select_account' });
 
       Cloud.signIn = async () => {
-        try {
-          await A.signInWithPopup(auth, provider);
-        } catch (e) {
-          if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) {
-            await A.signInWithRedirect(auth, provider);
-            return;
-          }
-          throw e;
-        }
+        // Popup only: redirect login breaks on modern mobile browsers when the site and authDomain differ.
+        await A.signInWithPopup(auth, provider);
       };
       Cloud.signOut = () => A.signOut(auth);
       Cloud.load = async () => {
@@ -3755,7 +3777,6 @@
         await F.setDoc(F.doc(db, 'players', auth.currentUser.uid), clean, { merge: true });
       };
 
-      A.getRedirectResult(auth).catch(e => console.warn('Login redirect:', e && e.code));
       A.onAuthStateChanged(auth, (u) => {
         Cloud.user = u ? { uid: u.uid, name: u.displayName || 'Pemain', photo: u.photoURL || '' } : null;
         Cloud.ready = true;
