@@ -1856,11 +1856,30 @@
     .rotate-hint .rh-icon { font-size: 48px; animation: rhTurn 1.6s ease-in-out infinite; }
     @keyframes rhTurn { 50% { transform: rotate(-90deg); } }
   }
+
+  /* ===== Scroll fallback for short / wide-ratio phones ===== */
+  .screen { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  #screen-battle, #screen-select { overflow-y: auto; overflow-x: hidden; }
+  #screen-battle > .sf-hud, #screen-battle > .battle-bottom { flex-shrink: 0; }
+  #screen-battle > .arena { flex: 1 0 auto; min-height: 190px; }
+  #screen-select > * { flex-shrink: 0; }
+  #screen-select > .roster-scroll { flex: 1 0 auto; min-height: 230px; height: 0; }
+  .modal-card { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+  @media (max-height: 640px) { #screen-battle > .arena { min-height: 165px; } #screen-select > .roster-scroll { min-height: 200px; } }
+  @media (max-height: 560px) { #screen-battle > .arena { min-height: 145px; } }
+  .scroll-hint {
+    position: absolute; left: 50%; bottom: 10px; z-index: 50; transform: translateX(-50%);
+    padding: 6px 14px; border-radius: 999px; border: 2.5px solid var(--ink); background: #fff; color: var(--ink);
+    font-size: 12px; font-weight: 700; box-shadow: 0 3px 0 var(--ink); pointer-events: none;
+    opacity: 0; transition: opacity 0.3s; animation: markerBob 1s ease-in-out infinite;
+  }
+  .scroll-hint.show { opacity: 1; }
 </style>
 </head>
 <body>
 <div class="rotate-hint"><div class="rh-icon">📱</div><div>Putar HP ke posisi tegak<br>untuk bermain</div></div>
 <div id="app">
+  <div class="scroll-hint" id="scroll-hint">⬇ Geser ke bawah</div>
   <!-- Animated Ocean Background -->
   <div class="ocean-bg" id="ocean-bg">
     <div class="light-ray"></div>
@@ -3823,6 +3842,19 @@
   $('btn-notice-ok').addEventListener('click', () => { SFX.click(); $('notice-modal').classList.remove('show'); });
   window.addEventListener('online', () => { if (cloudUser) persist(); });
 
+
+  // ===== Scroll hint for screens taller than the phone =====
+  function updateScrollHint() {
+    const scr = document.querySelector('.screen.active');
+    const hint = $('scroll-hint');
+    if (!scr || !hint) return;
+    const more = scr.scrollHeight - scr.clientHeight - scr.scrollTop > 24;
+    hint.classList.toggle('show', more && scr.id !== 'screen-home');
+  }
+  document.querySelectorAll('.screen').forEach(sc => sc.addEventListener('scroll', updateScrollHint, { passive: true }));
+  window.addEventListener('resize', updateScrollHint);
+  new MutationObserver(updateScrollHint).observe(document.getElementById('app'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+  setTimeout(updateScrollHint, 300);
   // ================= INIT =================
   initBubbles();
   applySettings();
