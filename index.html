@@ -1897,7 +1897,7 @@
     <div class="home-header">
       <div class="version-pill">v2.4 • Ocean Bright Edition</div>
       <h1 class="game-title">Duel Sea<br>Animals <span class="rpg">RPG</span></h1>
-      <p class="game-subtitle">12 Hewan Laut + 1 Boss • Turn-Based Battle</p>
+      <p class="game-subtitle">15 Hewan Laut + 1 Boss • Turn-Based Battle</p>
     </div>
 
     <div class="account-box" id="account-box"></div>
@@ -1908,9 +1908,9 @@
       <div class="mode-card adventure" id="btn-mode-adventure">
         <div class="mode-card-top">
           <div class="mode-title">🗺️ Mode Adventure</div>
-          <div class="mode-badge" id="home-adv-badge">0/12 Stage</div>
+          <div class="mode-badge" id="home-adv-badge">0/15 Stage</div>
         </div>
-        <p class="mode-desc">Kalahkan 12 hewan laut CPU lalu tantang Final Boss <strong>MEGALODON</strong> untuk membuka karakter rahasia!</p>
+        <p class="mode-desc">Kalahkan 15 hewan laut CPU lalu tantang Final Boss <strong>MEGALODON</strong> untuk membuka karakter rahasia!</p>
       </div>
 
       <div class="mode-card pvp" id="btn-mode-pvp">
@@ -2133,12 +2133,13 @@
 
   // ================= SAFE STORAGE =================
   const SAVE_KEY = 'duel_sea_animals_v23_save';
+  const ADV_TOTAL = 15; // stages before the final boss
   const defaultSave = () => ({ advStage: 0, bossUnlocked: false, stats: { wins: 0, losses: 0, pvp: 0 } });
   const cleanInt = (v, max) => (Number.isInteger(v) && v >= 0 ? Math.min(v, max) : 0);
   function normalizeSave(p) {
     const d = defaultSave();
     if (!p || typeof p !== 'object') return d;
-    d.advStage = cleanInt(p.advStage, 12);
+    d.advStage = cleanInt(p.advStage, ADV_TOTAL);
     d.bossUnlocked = !!p.bossUnlocked;
     const st = p.stats || {};
     ['wins', 'losses', 'pvp'].forEach(k => { d.stats[k] = cleanInt(st[k], 1e7); });
@@ -2286,55 +2287,65 @@
         ${eye(112, 48, 6.5)}${brow('M105 40 C109 38 115 39 119 42')}
         ${line('M124 56 C127 58 130 57 132 55', 2.2)}
       </svg>`,
-    whale: () => `<svg viewBox="0 0 150 102">
-        ${shape('M18 58 C4 50 0 34 6 20 C12 30 18 38 22 46 C24 34 32 24 46 22 C44 38 36 50 22 60 Z', '#3b82f6', '#1d4ed8')}
-        ${shape('M140 54 C140 34 118 22 90 22 C62 22 46 34 36 46 C28 54 22 54 14 50 L16 58 C24 64 32 66 42 70 C56 80 76 86 100 84 C126 82 140 72 140 54 Z', '#3b82f6', '#1e40af',
-          `<path d="M40 64 C70 72 110 74 142 58 L142 102 L40 102 Z" fill="#dbeafe"/>` +
-          ['M54 72 C80 80 110 80 136 68', 'M62 78 C84 85 108 84 130 76'].map(d => line(d, 1.6, 0.45)).join('') +
-          shine(88, 30, 22, 4))}
-        ${shape('M84 70 C86 82 94 92 106 94 C102 86 100 78 98 70 Z', '#3b82f6', '#1d4ed8')}
-        ${eye(114, 52, 6.5)}
-        ${line('M120 66 C125 69 131 68 135 64', 2.4)}
+    whale: () => `<svg viewBox="0 16 170 74">
+        ${shape('M28 48 C20 40 12 30 2 24 C6 34 9 42 10 47 C9 52 6 60 2 70 C12 64 20 56 28 52 Z', '#5b8bd6', '#26458f')}
+        ${shape('M50 37 C52 32 55 29 60 28 C58 31 58 35 60 38 Z', '#5b8bd6', '#26458f')}
+        ${shape('M24 48 C36 37 62 30 98 29 C126 28 150 32 161 40 C167 44 167 50 161 54 C150 61 130 65 106 66 C76 68 46 63 24 52 Z', '#6b9de0', '#2a4f9a',
+          `<path d="M22 48 C60 55 124 56 170 43 L170 92 L22 92 Z" fill="#b9cdea"/>` +
+          [0,1,2,3,4,5].map(i => line(`M${160 - i} ${52.5 + i * 2.1} C${138} ${60 + i * 1.5} ${116} ${61 + i * 1.2} ${94} ${59 + i * 0.9}`, 1.5, 0.55)).join('') +
+          [[60,38,4,2],[74,35,3,1.6],[88,34,4.5,2],[104,33,3,1.5],[118,34,4,1.8],[70,44,3,1.4],[96,41,3.5,1.6],[130,37,3,1.4],[46,44,3,1.4]].map(([x,y,rx,ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#dbeafe" opacity="0.45"/>`).join('') +
+          shine(118, 32, 22, 2.5, 2))}
+        ${line('M128 31 C130 28 136 28 138 31', 2.2)}
+        ${shape('M110 60 C108 70 102 80 92 86 C104 85 114 76 118 63 Z', '#5b8bd6', '#26458f', shine(108, 68, 1.6, 5, 30))}
+        ${eye(140, 50, 4.6, 0.3)}
+        ${line('M165 50 C152 55 141 56 130 55', 2.3)}
       </svg>`,
-    lobster: () => `<svg viewBox="0 0 140 100">
-        ${line('M96 38 C106 22 120 12 138 8', 2.2)}${line('M92 38 C98 20 108 8 124 2', 2.2)}
-        ${limbC('M66 62 C64 70 62 76 60 84', '#ea580c', 6)}${limbC('M76 64 C76 72 76 78 76 86', '#ea580c', 6)}${limbC('M86 62 C88 70 90 76 92 82', '#ea580c', 6)}
-        ${shape('M16 48 C8 42 2 44 2 49 C2 54 4 58 2 63 C6 67 12 63 16 58 Z', '#fb923c', '#c2410c', rays(16, 53, [[2, 44], [2, 52], [2, 62]]))}
-        ${[[19, 54, 7, 8], [28, 54, 8, 9.5], [39, 53, 9, 11], [50, 52, 10, 12]].map(([cx, cy, rx, ry]) => {
+    lobster: () => `<svg viewBox="0 0 152 100">
+        ${line('M90 36 C102 22 116 14 134 12', 2.2)}${line('M86 36 C92 20 100 10 114 4', 2.2)}
+        ${limbC('M62 62 C60 70 58 76 56 84', '#ea580c', 6)}${limbC('M72 64 C72 72 72 78 72 86', '#ea580c', 6)}${limbC('M82 62 C84 70 86 76 88 82', '#ea580c', 6)}
+        ${shape('M12 48 C4 42 -2 44 -2 49 C-2 54 0 58 -2 63 C2 67 8 63 12 58 Z', '#fb923c', '#c2410c', rays(12, 53, [[-2, 44], [-2, 52], [-2, 62]]))}
+        ${[[15, 54, 7, 8], [24, 54, 8, 9.5], [35, 53, 9, 11], [46, 52, 10, 12]].map(([cx, cy, rx, ry]) => {
           const d = `M${cx - rx} ${cy} C${cx - rx} ${cy - ry * 1.1} ${cx + rx} ${cy - ry * 1.1} ${cx + rx} ${cy} C${cx + rx} ${cy + ry * 1.1} ${cx - rx} ${cy + ry * 1.1} ${cx - rx} ${cy} Z`;
           return shape(d, '#fb923c', '#c2410c', shine(cx, cy - ry * 0.5, rx * 0.5, 1.6, 0));
         }).join('')}
-        ${shape('M56 46 C62 36 84 34 96 40 C104 44 106 54 100 60 C92 66 70 66 60 62 C54 58 52 52 56 46 Z', '#fdba74', '#ea580c', shine(76, 42, 12, 3))}
-        ${limbC('M98 48 C104 44 108 40 112 38', '#ea580c', 8)}${limbC('M98 56 C104 60 108 62 112 64', '#ea580c', 8)}
-        ${shape('M108 40 C112 26 132 22 138 30 L126 34 L138 40 C132 48 116 50 108 40 Z', '#fb923c', '#c2410c', shine(120, 30, 7, 2))}
-        ${shape('M108 64 C112 56 130 54 136 60 L124 64 L136 70 C130 78 114 76 108 64 Z', '#fb923c', '#c2410c')}
-        ${eye(94, 38, 5.5)}${brow('M88 31 C92 29 97 30 100 32')}
+        ${shape('M52 46 C58 36 80 34 92 40 C100 44 102 54 96 60 C88 66 66 66 56 62 C50 58 48 52 52 46 Z', '#fdba74', '#ea580c', shine(72, 42, 12, 3))}
+        ${limbC('M92 46 C98 40 102 36 106 32', '#ea580c', 11)}${limbC('M92 56 C98 62 102 66 106 70', '#ea580c', 11)}
+        ${shape('M98 32 C98 10 126 -2 143 6 C150 10 151 17 146 21 L127 23 L146 29 C144 42 125 50 109 44 C102 41 98 37 98 32 Z', '#fb923c', '#c2410c', shine(120, 12, 10, 3, -10) + [[112,30],[120,34],[128,36]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#7c2d12" opacity="0.35"/>`).join(''))}
+        ${shape('M98 70 C100 58 124 50 141 57 C148 61 148 67 144 70 L125 72 L143 80 C139 92 119 96 107 88 C101 84 98 78 98 70 Z', '#fb923c', '#c2410c', shine(120, 60, 9, 2.6, 10))}
+        ${eye(90, 37, 5.5)}${brow('M84 30 C88 28 93 29 96 31')}
       </svg>`,
     walrus: () => `<svg viewBox="0 0 140 100">
-        ${shape('M20 76 C10 70 2 74 2 84 C8 87 14 85 22 82 Z', '#92400e', '#78350f')}
-        ${shape('M14 78 C10 60 30 48 56 46 C70 30 92 24 108 30 C124 36 128 54 122 66 C116 78 100 84 80 84 L24 84 C18 84 14 82 14 78 Z', '#b45309', '#78350f',
-          `<path d="M10 74 C40 78 80 80 130 68 L130 100 L10 100 Z" fill="#92400e" opacity="0.5"/>` +
-          line('M34 60 C40 58 46 58 50 60', 1.8, 0.4) + line('M30 68 C38 66 46 66 52 68', 1.8, 0.4) + shine(90, 32, 14, 3))}
-        ${shape('M60 78 C58 88 68 94 84 92 C80 86 76 80 74 76 Z', '#92400e', '#78350f')}
-        ${eye(98, 40, 5.5)}${eye(114, 40, 5.5)}
-        ${brow('M92 32 C95 30 100 31 103 33')}${brow('M109 33 C112 31 117 30 120 32')}
-        <ellipse cx="100" cy="56" rx="10" ry="8" fill="#f5d0a9" ${ST2}/><ellipse cx="116" cy="56" rx="10" ry="8" fill="#f5d0a9" ${ST2}/>
-        <ellipse cx="108" cy="50" rx="5" ry="3.6" fill="#111827"/>
-        ${[[96, 57], [100, 60], [104, 57], [112, 57], [116, 60], [120, 57]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="${OL}"/>`).join('')}
-        ${shape('M97 62 C97 74 99 84 102 92 C104 84 104 72 103 62 Z', '#fffbeb', '#fde68a')}
-        ${shape('M112 62 C112 74 114 84 117 92 C119 84 119 72 118 62 Z', '#fffbeb', '#fde68a')}
+        ${shape('M20 88 C8 82 0 86 0 95 C8 98 16 96 24 92 Z', '#9a4a17', '#6b2f0c')}
+        ${shape('M12 94 C4 70 16 48 40 40 C52 36 62 34 70 32 C78 20 94 12 110 14 C128 16 139 32 137 50 C135 64 126 74 114 80 C106 86 98 92 86 95 L18 95 C14 95 12 95 12 94 Z', '#cf7a3c', '#7c3a12',
+          `<path d="M8 82 C40 88 80 90 140 74 L140 100 L8 100 Z" fill="#6b2f0c" opacity="0.4"/>` +
+          line('M66 38 C72 48 72 58 66 66', 2, 0.35) + line('M56 42 C62 52 62 62 56 70', 2, 0.3) + line('M46 48 C50 56 50 64 46 72', 2, 0.25) +
+          line('M36 58 L44 64 M40 54 L42 66', 1.8, 0.35, '#fde7d4') +
+          shine(84, 24, 16, 4, -20) + shine(42, 48, 10, 3, -30))}
+        ${shape('M78 66 C74 76 74 86 80 95 L102 95 C104 89 100 84 96 80 C102 74 104 66 98 60 C92 56 82 58 78 66 Z', '#d98547', '#8a4216',
+          shine(90, 66, 6, 3, -20) + line('M86 74 C90 78 94 78 98 76', 1.8, 0.45))}
+        ${line('M80 95 L82 90 M87 95 L88 90 M94 95 L94 90', 2, 0.7)}
+        ${eye(104, 32, 5, 0.3)}${eye(120, 32, 5, 0.3)}
+        ${brow('M97 24 L109 28')}${brow('M127 24 L115 28')}
+        ${shape('M112 38 C108 38 106 41 108 44 C110 46 114 46 116 44 C118 41 116 38 112 38 Z', '#1f2937', '#111827')}
+        <ellipse cx="104" cy="51" rx="11" ry="9" fill="#f5d0a9" ${ST2}/><ellipse cx="120" cy="51" rx="11" ry="9" fill="#f5d0a9" ${ST2}/>
+        ${[[98,50],[102,55],[106,50],[118,50],[122,55],[126,50],[100,46],[124,46]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.1" fill="${OL}"/>`).join('')}
+        ${shape('M100 57 C99 70 101 82 104 94 C107 84 108 70 107 57 Z', '#fffbeb', '#fde68a', line('M103 62 L103 84', 1.2, 0.3))}
+        ${shape('M117 57 C116 70 118 82 121 94 C124 84 125 70 124 57 Z', '#fffbeb', '#fde68a', line('M120 62 L120 84', 1.2, 0.3))}
       </svg>`,
-    squid: () => `<svg viewBox="0 0 140 100">
-        ${[['M54 74 C48 84 40 88 34 96', 0], ['M60 76 C58 86 54 92 50 98', 0], ['M68 78 C68 88 68 94 66 98', 0], ['M76 78 C78 88 82 94 86 98', 0], ['M82 76 C88 84 94 88 100 94', 0]].map(([d]) => limbC(d, '#fecdd3', 8)).join('')}
-        ${limbC('M88 70 C102 76 116 70 126 58', '#fecdd3', 7)}
-        <ellipse cx="128" cy="56" rx="5" ry="4" fill="#fda4af" ${ST2}/>
-        ${shape('M54 24 C42 22 34 30 36 42 C44 40 50 36 56 32 Z', '#fecdd3', '#fb7185')}
-        ${shape('M86 24 C98 22 106 30 104 42 C96 40 90 36 84 32 Z', '#fecdd3', '#fb7185')}
-        ${shape('M70 4 C88 18 94 40 90 58 L50 58 C46 40 52 18 70 4 Z', '#fff1f2', '#fda4af',
-          [[64, 22], [74, 30], [66, 40], [78, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#f43f5e" opacity="0.55"/>`).join('') + shine(62, 26, 4, 10, 10))}
-        ${shape('M48 56 C46 70 56 80 70 80 C84 80 94 70 92 56 Z', '#ffe4e6', '#fda4af')}
-        ${eye(61, 64, 7.5)}${eye(80, 64, 7.5)}
-        ${line('M66 75 C69 77 72 77 75 75', 2)}
+    squid: () => `<svg viewBox="0 0 150 100">
+        ${limbC('M100 48 C118 40 128 16 140 8', '#be123c', 5)}${limbC('M100 54 C118 60 130 82 142 90', '#be123c', 5)}
+        <ellipse cx="141" cy="8" rx="7" ry="4.5" transform="rotate(-30 141 8)" fill="#fb7185" ${ST2}/>
+        <ellipse cx="143" cy="90" rx="7" ry="4.5" transform="rotate(30 143 90)" fill="#fb7185" ${ST2}/>
+        ${['M98 44 C112 32 122 24 134 26 C140 27 140 34 134 35', 'M100 48 C116 42 128 40 140 46', 'M100 53 C116 58 128 62 140 58', 'M98 57 C112 68 122 76 134 74 C140 73 140 66 134 66'].map(d => limbC(d, '#e11d48', 8)).join('')}
+        ${[[112,34],[122,28],[114,44],[126,43],[114,57],[126,60],[112,66],[122,72]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fecdd3"/>`).join('')}
+        ${shape('M12 50 C14 34 24 22 38 18 C34 30 32 40 34 50 C32 60 34 70 38 82 C24 78 14 66 12 50 Z', '#fb7185', '#9f1239')}
+        ${shape('M6 50 C10 40 30 30 62 31 C76 32 86 38 90 44 L90 57 C86 63 76 68 62 69 C30 70 10 60 6 50 Z', '#fb7185', '#881337',
+          [[30,42],[42,38],[52,46],[36,54],[60,40],[48,58],[66,52],[24,50],[72,44]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#4c0519" opacity="0.35"/>`).join('') +
+          shine(50, 36, 22, 3, -3))}
+        ${shape('M86 41 C92 36 102 37 106 44 L106 57 C102 64 92 65 86 60 Z', '#f43f5e', '#9f1239')}
+        <circle cx="95" cy="50" r="10" fill="#fff7ed" ${ST}/>
+        <circle cx="96.5" cy="50.5" r="6" fill="#111827"/><circle cx="98.5" cy="47.5" r="2.2" fill="#fff"/>
+        ${brow('M85 39 L104 43')}
       </svg>`,
     orca: () => `<svg viewBox="0 0 140 100">
         ${shape('M28 57 C20 47 11 40 2 39 C6 47 9 53 11 58 C9 63 6 70 3 79 C12 77 20 68 28 61 Z', '#1e293b', '#020617')}
@@ -2347,19 +2358,22 @@
         ${eye(116, 53, 4.6, 0.3)}
         ${line('M136 61 C128 64 120 64 114 61', 2.2)}
       </svg>`,
-    stingray: () => `<svg viewBox="0 0 140 100">
-        ${line('M42 50 C28 50 16 56 4 68', 4.5)}${line('M42 50 C28 50 16 56 4 68', 2, 1, '#a5b4fc')}
-        <path d="M6 66 L0 60 L1 70 Z" fill="#fde047" ${ST2}/>
-        ${shape('M36 50 C48 44 56 30 64 6 C80 16 98 28 116 36 C125 40 132 45 133 50 C132 55 125 60 116 64 C98 72 80 84 64 94 C56 70 48 56 36 50 Z', '#c7d2fe', '#6366f1',
-          line('M44 50 C76 48 104 48 128 50', 1.8, 0.3) +
-          [[70, 30], [64, 44], [80, 40], [70, 70], [64, 56], [80, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.8" fill="#312e81" opacity="0.28"/>`).join('') +
-          shine(92, 32, 16, 3.5, 25))}
-        ${eye(108, 42, 6.5)}${eye(108, 58, 6.5)}
-        ${line('M124 46 C127 49 127 51 124 54', 2.2)}
-      </svg>`,
+    stingray: () => `<svg viewBox="0 0 140 100"><g transform="rotate(-8 70 50)">
+        ${line('M36 50 C24 50 12 58 2 72', 4.5)}${line('M36 50 C24 50 12 58 2 72', 2, 1, '#60a5fa')}
+        <path d="M5 69 L-2 64 L-1 75 Z" fill="#facc15" ${ST2}/>
+        ${shape('M40 46 C36 42 32 42 30 44 C32 48 34 50 40 52 Z', '#1e3a8a', '#0f172a')}
+        ${shape('M34 50 C44 44 52 28 56 4 C74 14 96 28 110 38 C113 40 117 41 120 42 C128 41 136 45 138 50 C136 55 128 59 120 58 C117 59 113 60 110 62 C96 72 74 86 56 96 C52 72 44 56 34 50 Z', '#3657b8', '#111a46',
+          [[62,24,3.2],[72,30,2.6],[84,36,2.4],[62,40,2.2],[74,42,2],[56,32,2],[62,76,3.2],[72,70,2.6],[84,64,2.4],[62,60,2.2],[74,58,2],[56,68,2],[94,44,1.8],[94,56,1.8],[66,14,2],[66,86,2]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f8fafc" opacity="0.92"/>`).join('') +
+          line('M58 6 C76 16 96 29 110 38', 3, 0.55, '#93c5fd') + line('M58 94 C76 84 96 71 110 62', 3, 0.35, '#93c5fd') +
+          line('M44 50 C70 49 100 49 126 50', 1.8, 0.35))}
+        ${shape('M112 42 C120 40 130 42 138 50 C130 58 120 60 112 58 Z', '#4a6fd6', '#1e3a8a', shine(124, 46, 6, 2, 0))}
+        <circle cx="113" cy="42.5" r="5" fill="#fde047" ${ST2}/><circle cx="114" cy="42.5" r="2.2" fill="#111827"/>
+        <circle cx="113" cy="57.5" r="5" fill="#fde047" ${ST2}/><circle cx="114" cy="57.5" r="2.2" fill="#111827"/>
+        ${brow('M107 37 L118 40')}${brow('M107 63 L118 60')}
+      </g></svg>`,
     dolphin: () => `<svg viewBox="0 0 140 100"><g transform="rotate(-14 70 50)">
         ${shape('M26 56 C18 48 10 42 2 40 C6 48 8 54 9 58 C8 62 6 68 2 74 C10 70 18 64 26 60 Z', '#6b7280', '#374151')}
-        ${shape('M62 37 C64 26 60 18 52 12 C66 14 80 24 88 36 Z', '#6b7280', '#374151', shine(66, 24, 2, 6, -40))}
+        ${shape('M62 37 C64 29 63 22 60 17 C60 13 65 12 70 14 C80 19 86 27 88 36 Z', '#6b7280', '#374151', shine(68, 22, 2, 5, -40))}
         ${shape('M22 56 C34 40 62 32 92 33 C104 32 116 34 120 44 C126 45 132 47 135 50 C137 53 135 56 131 56 C124 58 119 60 115 62 C106 70 92 73 78 73 C54 72 34 67 22 56 Z', '#a8b0bc', '#6b7280',
           `<path d="M18 52 C50 38 90 32 122 44 L122 0 L0 0 Z" fill="#4b5563" opacity="0.5"/>` +
           `<path d="M34 64 C64 72 100 72 140 56 L140 100 L34 100 Z" fill="#f8fafc"/>` +
@@ -2368,28 +2382,68 @@
         ${eye(108, 47, 5.5)}
         ${line('M133 55 C125 59 117 58 112 54', 2.3)}
       </g></svg>`,
-    redcrab: () => `<svg viewBox="0 0 150 104">
-        ${limbC('M50 74 C40 80 34 88 30 98', '#dc2626')}${limbC('M58 80 C52 88 48 94 46 102', '#dc2626')}${limbC('M98 80 C104 88 108 94 110 102', '#dc2626')}${limbC('M106 74 C116 80 120 88 124 96', '#dc2626')}
-        ${limbC('M46 62 C38 58 32 54 28 48', '#dc2626', 8)}
-        ${shape('M31 49 C22 48 15 40 19 32 L26 38 L27 29 C34 31 37 42 31 49 Z', '#f87171', '#b91c1c')}
-        ${limbC('M108 58 C116 52 120 46 122 38', '#dc2626', 11)}
-        ${shape('M113 41 C106 24 118 4 138 5 C147 6 150 15 146 23 L131 24 L144 31 C140 42 127 48 113 41 Z', '#fb923c', '#c2410c', shine(126, 14, 9, 3, -20))}
-        ${limbC('M70 42 C69 36 68 32 68 26', '#dc2626', 7)}${limbC('M86 42 C87 36 88 32 88 26', '#dc2626', 7)}
-        ${shape('M38 62 C38 46 56 38 78 38 C100 38 116 46 116 62 C116 77 100 85 78 85 C56 85 38 77 38 62 Z', '#f87171', '#b91c1c',
-          [[56, 56], [64, 68], [96, 54], [102, 68], [78, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#7f1d1d" opacity="0.3"/>`).join('') + shine(68, 46, 16, 4))}
-        ${eye(68, 22, 7)}${eye(88, 22, 7)}
-        ${line('M70 68 C75 72 81 72 86 68', 2.4)}
+    redcrab: () => `<svg viewBox="0 0 152 112">
+        ${limbC('M48 80 C36 86 30 96 26 108', '#dc2626')}${limbC('M54 86 C48 94 44 102 42 110', '#dc2626')}${limbC('M90 86 C96 94 100 102 102 110', '#dc2626')}${limbC('M96 80 C108 86 114 96 118 106', '#dc2626')}
+        ${limbC('M64 40 C63 34 62 30 62 24', '#dc2626', 7)}${limbC('M80 40 C81 34 82 30 82 24', '#dc2626', 7)}
+        ${shape('M38 66 C36 46 50 34 72 34 C94 34 108 46 106 66 C104 84 90 92 72 92 C54 92 40 84 38 66 Z', '#f87171', '#b91c1c',
+          [[54,58],[60,72],[90,56],[94,72],[72,48]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#7f1d1d" opacity="0.3"/>`).join('') + shine(62, 44, 14, 4))}
+        ${eye(62, 20, 7, 0.35)}${eye(82, 20, 7, 0.35)}
+        ${brow('M54 11 L68 15')}${brow('M90 11 L76 15')}
+        <path d="M64 70 C68 74 76 74 80 70 L78 67 L66 67 Z" fill="#fff" ${ST2}/>
+        ${line('M70 67 L70 72 M74 67 L74 72', 1.2, 0.7)}
+        ${limbC('M98 58 C108 56 112 48 110 40', '#dc2626', 10)}
+        ${shape('M102 40 C96 30 102 18 113 18 C120 19 121 26 117 30 L110 29 L117 36 C113 43 106 44 102 40 Z', '#f87171', '#b91c1c', shine(110, 23, 4, 1.6, -20))}
+        ${limbC('M100 72 C110 80 118 80 122 72', '#dc2626', 12)}
+        ${shape('M114 66 C107 50 118 34 136 35 C145 36 148 44 145 51 L131 52 L143 59 C139 70 126 75 114 66 Z', '#fb923c', '#c2410c', shine(126, 42, 8, 2.6, -20))}
       </svg>`,
     hammerhead: () => `<svg viewBox="0 0 140 100">
-        ${shape('M28 52 C20 40 12 28 6 20 C10 34 12 44 12 52 C12 58 10 66 6 74 C14 68 22 60 28 55 Z', '#94a3b8', '#475569')}
-        ${shape('M56 38 C60 26 66 16 74 10 C76 20 78 30 80 37 Z', '#94a3b8', '#475569')}
-        ${shape('M22 53 C36 39 66 35 96 38 C104 39 110 37 114 33 C117 27 121 24 126 24 C132 24 135 28 134 34 C133 41 130 46 130 50 C130 54 133 59 134 66 C135 72 132 76 126 76 C121 76 117 73 114 67 C110 63 104 63 96 64 C66 68 38 65 22 53 Z', '#a5b4c8', '#475569',
+        ${shape('M28 52 C20 40 12 28 6 20 C10 34 12 44 12 52 C12 58 10 66 6 74 C14 68 22 60 28 55 Z', '#8fa3bf', '#475569')}
+        ${shape('M56 38 C60 26 66 16 74 10 C76 20 78 30 80 37 Z', '#8fa3bf', '#475569')}
+        
+        ${shape('M22 53 C36 39 66 35 96 38 C106 39 114 42 120 46 C124 49 124 53 120 56 C112 62 104 63 96 64 C66 68 38 65 22 53 Z', '#a5b4c8', '#475569',
           `<path d="M26 58 C60 67 96 68 140 58 L140 100 L26 100 Z" fill="#f1f5f9"/>` +
-          ['M94 44 C92 49 92 54 94 59', 'M99 44 C97 49 97 54 99 59', 'M104 44 C102 49 102 54 104 59'].map(d => line(d, 1.8, 0.5)).join('') +
+          ['M90 44 C88 49 88 54 90 59', 'M95 44 C93 49 93 54 95 59', 'M100 44 C98 49 98 54 100 59'].map(d => line(d, 1.8, 0.5)).join('') +
           shine(70, 42, 18, 3))}
-        ${shape('M66 63 C62 73 64 81 72 86 C76 78 76 70 76 64 Z', '#94a3b8', '#475569')}
-        ${eye(126, 31, 5)}${eye(126, 69, 5)}
-        ${line('M121 55 C124 57 128 57 131 54', 2.2)}
+        ${shape('M66 63 C62 73 64 81 72 86 C76 78 76 70 76 64 Z', '#8fa3bf', '#475569')}
+        ${line('M100 60 C105 63 110 63 114 60', 2.2)}
+        ${shape('M113 42 C115 33 119 26 125 25 C130 25 132 29 130 35 C128 41 127 47 128 53 C130 59 135 62 136 67 C137 72 133 75 127 73 C120 71 114 64 113 57 Z', '#647792', '#b4c2d4', shine(124, 31, 1.6, 4, 15) + line('M115 49 C120 50 124 50 128 49', 1.4, 0.35))}
+        ${eye(129, 64, 5.5, 0.3)}${brow('M121 57 L134 59')}
+      </svg>`,
+    whiteshark: () => `<svg viewBox="0 0 140 100">
+        ${shape('M28 52 C20 40 12 28 4 18 C10 32 12 44 12 52 C12 58 10 66 6 78 C14 70 22 60 28 56 Z', '#8aa1b8', '#4b6584')}
+        ${shape('M58 37 C61 25 66 14 74 6 C76 18 80 28 84 35 Z', '#8aa1b8', '#4b6584', shine(70, 20, 1.8, 7, 25))}
+        ${shape('M22 54 C36 38 70 32 100 35 C118 37 132 44 139 52 C135 58 123 62 108 64 C78 70 40 66 22 54 Z', '#9fb4c9', '#4b6584',
+          `<path d="M28 60 L38 56 L46 60 L56 55 L68 60 L80 55 L94 60 L106 56 L120 58 L140 53 L140 100 L28 100 Z" fill="#f8fafc"/>` +
+          ['M94 41 C92 47 92 53 94 58', 'M99 41 C97 47 97 53 99 58', 'M104 41 C102 47 102 53 104 58'].map(d => line(d, 1.8, 0.5)).join('') +
+          shine(76, 39, 20, 3))}
+        ${shape('M78 62 C74 74 68 84 60 90 C74 86 86 76 90 64 Z', '#8aa1b8', '#4b6584')}
+        <path d="M112 59 C120 62 129 60 135 56" fill="none" ${ST2}/>
+        ${[114, 119, 124, 129].map((x, i) => `<path d="M${x} ${60 - i * 0.4} l2.2 4 l2.2 -4.4 Z" fill="#fff" stroke="${OL}" stroke-width="1.2" stroke-linejoin="round"/>`).join('')}
+        ${eye(118, 46, 5.2, 0.35)}${brow('M110 39 L123 43')}
+      </svg>`,
+    swordfish: () => `<svg viewBox="0 0 152 100">
+        ${shape('M28 50 C20 36 12 22 4 10 C10 28 12 42 12 50 C12 58 10 72 4 90 C12 78 20 64 28 54 Z', '#4f46e5', '#1e1b4b')}
+        ${shape('M54 39 C54 25 58 11 65 2 C69 14 74 26 84 37 Z', '#4f46e5', '#1e1b4b', rays(60, 39, [[64, 6], [68, 14], [74, 24]], 0.35))}
+        ${shape('M120 45 C134 45 144 45 152 46 C144 48 134 50 120 51 Z', '#e2e8f0', '#94a3b8')}
+        ${shape('M22 52 C36 38 70 34 100 38 C112 40 120 42 125 45 C127 48 126 51 123 53 C115 58 104 62 92 63 C66 66 38 62 22 52 Z', '#6366f1', '#1e1b4b',
+          `<path d="M24 58 C60 64 100 64 130 50 L130 100 L24 100 Z" fill="#e2e8f0"/>` +
+          line('M30 52 C60 50 94 50 122 48', 1.8, 0.35, '#c7d2fe') + shine(84, 41, 20, 3))}
+        ${shape('M84 58 C82 70 76 80 68 86 C80 82 90 72 94 60 Z', '#6366f1', '#1e1b4b')}
+        ${eye(110, 47, 6.5, 0.3)}${brow('M102 39 L117 42')}
+        ${line('M114 56 C118 57 122 56 124 53', 2)}
+      </svg>`,
+    turtle: () => `<svg viewBox="0 0 140 100">
+        ${shape('M90 30 C98 18 112 10 126 10 C118 18 108 26 100 32 Z', '#6f9d5b', '#3f6f3a')}
+        ${shape('M30 60 C22 68 14 72 4 72 C10 66 18 60 26 56 Z', '#7fb069', '#3f6f3a')}
+        ${shape('M108 44 C114 34 130 34 136 42 C141 49 137 58 128 60 C120 62 111 58 108 52 Z', '#8bc277', '#4a7d43',
+          [[118,42],[124,40],[130,44],[122,50]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#e8f5d8" opacity="0.7"/>`).join(''))}
+        ${eye(127, 46, 5, 0.35)}
+        ${line('M126 56 C130 56 134 54 137 51', 2)}
+        ${shape('M22 56 C22 36 46 22 72 22 C98 22 116 36 116 56 C110 62 96 66 70 66 C44 66 28 62 22 56 Z', '#b58a3c', '#6b4718',
+          [['M72 30 L84 36 L84 48 L72 54 L60 48 L60 36 Z'],['M84 36 L98 34 L106 46 L96 54 L84 48 Z'],['M60 36 L46 34 L38 46 L48 54 L60 48 Z'],['M72 54 L84 48 L96 54 L92 64 L74 66 Z'],['M72 54 L60 48 L48 54 L52 64 L70 66 Z']].map(([d]) => `<path d="${d}" fill="#d6a85a" opacity="0.55" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`).join('') +
+          shine(60, 30, 16, 3.5, -10))}
+        <path d="M24 57 C40 66 100 68 116 56 L114 61 C98 71 44 71 27 62 Z" fill="#f5e6b3" ${ST2}/>
+        ${shape('M86 62 C92 74 104 86 124 92 C114 80 106 70 98 60 Z', '#8bc277', '#4a7d43', shine(100, 72, 1.8, 6, -40))}
       </svg>`,
     megalodon: () => `<svg viewBox="0 0 180 130">
         ${shape('M32 64 C22 50 12 34 4 18 C16 26 28 40 36 54 Z', '#475569', '#1e293b')}
@@ -2450,8 +2504,8 @@
       svg: ART.flyingfish
     },
     {
-      id: 'whale', name: 'Paus', role: 'Tank', hp: 149, atk: 20,
-      colors: ['#5eead4', '#0d9488', '#f8fafc'],
+      id: 'whale', name: 'Paus Biru', role: 'Tank', hp: 149, atk: 20,
+      colors: ['#6b9de0', '#2a4f9a', '#c7d7ee'],
       skills: [
         { name: 'Ekor Raksasa', type: 'atk', power: 20, anim: 'smash', desc: 'Hantaman ekor paus besar' },
         { name: 'Semburan Air', type: 'atk', power: 22, anim: 'proj', proj: '🌊', desc: 'Semburan air dari kepala' },
@@ -2483,8 +2537,8 @@
       svg: ART.walrus
     },
     {
-      id: 'squid', name: 'Cumi-cumi', role: 'Taktis', hp: 118, atk: 24,
-      colors: ['#f8fafc', '#fdba74', '#cbd5e1'],
+      id: 'squid', name: 'Cumi Raksasa', role: 'Taktis', hp: 118, atk: 24,
+      colors: ['#fb7185', '#881337', '#fecdd3'],
       skills: [
         { name: 'Cambuk Tentakel', type: 'atk', power: 22, anim: 'dash', desc: 'Pukulan tentakel lentur' },
         { name: 'Semburan Tinta', type: 'atk', power: 18, status: 'blind', anim: 'proj', proj: '🖤', desc: '🖤 Tinta: 2 serangan musuh rawan meleset' },
@@ -2506,7 +2560,7 @@
     },
     {
       id: 'stingray', name: 'Ikan Pari', role: 'Racun', hp: 109, atk: 23,
-      colors: ['#94a3b8', '#64748b', '#e2e8f0'],
+      colors: ['#3657b8', '#111a46', '#f8fafc'],
       skills: [
         { name: 'Luncur Tajam', type: 'atk', power: 19, anim: 'dash', desc: 'Serangan luncur cepat' },
         { name: 'Sengat Racun', type: 'atk', power: 17, status: 'poison', anim: 'proj', proj: '☠️', desc: '☠️ Racun: -8 HP tiap giliran (3x)' },
@@ -2547,6 +2601,39 @@
         { name: 'Amukan Hiu!', type: 'ulti', power: 44, anim: 'smash', desc: 'ULTI: Serangan palu laut!' }
       ],
       svg: ART.hammerhead
+    },
+    {
+      id: 'whiteshark', name: 'Hiu Putih', role: 'Predator', hp: 116, atk: 26,
+      colors: ['#9fb4c9', '#4b6584', '#f8fafc'],
+      skills: [
+        { name: 'Gigitan Ganas', type: 'atk', power: 22, anim: 'dash', desc: 'Gigitan rahang tajam' },
+        { name: 'Serbuan Kejut', type: 'atk', power: 16, status: 'defDown', anim: 'smash', desc: '💔 Musuh terima +25% (2 serangan)' },
+        { name: 'Cium Darah', type: 'buff', buff: 'atkUp', anim: 'buff', desc: '🔥 2 serangan berikutnya +30%' },
+        { name: 'Terkaman Maut!', type: 'ulti', power: 46, anim: 'dash', desc: 'ULTI: Terkaman dari kedalaman!' }
+      ],
+      svg: ART.whiteshark
+    },
+    {
+      id: 'swordfish', name: 'Ikan Todak', role: 'Penusuk', hp: 106, atk: 24,
+      colors: ['#6366f1', '#1e1b4b', '#e2e8f0'],
+      skills: [
+        { name: 'Tusukan Pedang', type: 'atk', power: 23, anim: 'dash', desc: 'Tusukan paruh pedang' },
+        { name: 'Sayatan Luka', type: 'atk', power: 16, status: 'poison', anim: 'smash', desc: '☠️ Luka: -8 HP tiap giliran (3x)' },
+        { name: 'Kilat Biru', type: 'buff', buff: 'evade', anim: 'buff', desc: '💨 Hindari 1 serangan berikutnya' },
+        { name: 'Tusukan Petir!', type: 'ulti', power: 45, anim: 'dash', desc: 'ULTI: Tusukan secepat kilat!' }
+      ],
+      svg: ART.swordfish
+    },
+    {
+      id: 'turtle', name: 'Penyu', role: 'Benteng', hp: 136, atk: 19,
+      colors: ['#b58a3c', '#4a7d43', '#f5e6b3'],
+      skills: [
+        { name: 'Gigitan Paruh', type: 'atk', power: 19, anim: 'dash', desc: 'Gigitan paruh keras' },
+        { name: 'Cangkang Kokoh', type: 'buff', buff: 'shield', anim: 'buff', desc: '🛡️ Tahan 2 serangan (-50%)' },
+        { name: 'Napas Panjang', type: 'heal', heal: 24, anim: 'buff', desc: 'Pulihkan +24 HP (jeda 1 giliran)' },
+        { name: 'Hantaman Cangkang!', type: 'ulti', power: 38, status: 'stun', anim: 'smash', desc: 'ULTI: Damage + 50% 💫 Stun' }
+      ],
+      svg: ART.turtle
     },
     {
       id: 'megalodon', name: 'MEGALODON', role: 'Raja Purba (BOSS)', hp: 132, bossHp: 150, atk: 21, isBoss: true,
@@ -2619,7 +2706,7 @@
   function renderHome() {
     const showcase = $('home-showcase');
     const tuna = ROSTER[0];
-    const boss = ROSTER[12];
+    const boss = ROSTER.find(c => c.isBoss);
     const hermit = ROSTER[1];
     showcase.innerHTML = `
       <div class="showcase-wrap side"><div class="showcase-item" style="width:92px;height:72px">${tuna.svg()}</div></div>
@@ -2628,12 +2715,12 @@
     `;
 
     const badge = $('home-adv-badge');
-    if (saveData.bossUnlocked) {
-      badge.textContent = '🏆 TAMAT! (12/12 + BOSS)';
-    } else if (saveData.advStage >= 12) {
+    if (saveData.bossUnlocked && saveData.advStage >= ADV_TOTAL) {
+      badge.textContent = `🏆 TAMAT! (${ADV_TOTAL}/${ADV_TOTAL} + BOSS)`;
+    } else if (saveData.advStage >= ADV_TOTAL) {
       badge.textContent = '🔥 FINAL BOSS SIAP!';
     } else {
-      badge.textContent = `${saveData.advStage}/12 Stage`;
+      badge.textContent = `${saveData.advStage}/${ADV_TOTAL} Stage`;
     }
 
     if (typeof renderAccount === 'function') renderAccount();
@@ -2677,7 +2764,7 @@
     let subText = '', subCls = 'p1';
     if (isAdv) {
       const stageNum = saveData.advStage;
-      title.textContent = stageNum >= 12 ? '🗺️ Adventure • FINAL BOSS' : `🗺️ Adventure • Stage ${stageNum + 1}/12`;
+      title.textContent = stageNum >= ADV_TOTAL ? '🗺️ Adventure • FINAL BOSS' : `🗺️ Adventure • Stage ${stageNum + 1}/${ADV_TOTAL}`;
       if (c1) { subText = '✅ Siap! Ketuk karakter lain untuk ganti'; subCls = 'ready'; }
       else subText = '👇 Pilih jagoanmu dari daftar';
     } else {
@@ -2700,8 +2787,8 @@
       hint: isPvp ? 'Pemain 1' : 'Jagoanmu'
     });
     if (isAdv) {
-      const isBossStage = saveData.advStage >= 12;
-      const opp = isBossStage ? ROSTER[12] : ROSTER[saveData.advStage];
+      const isBossStage = saveData.advStage >= ADV_TOTAL;
+      const opp = isBossStage ? ROSTER.find(c => c.isBoss) : ROSTER[saveData.advStage];
       s2.className = 'slot-card p2 fixed';
       s2.innerHTML = slotHTML(opp, {
         tag: isBossStage ? 'BOSS' : 'LAWAN',
@@ -2779,7 +2866,7 @@
     const startBtn = $('btn-start-battle');
     if (isAdv) {
       startBtn.disabled = !c1;
-      startBtn.textContent = !c1 ? 'Pilih jagoan dulu' : (saveData.advStage >= 12 ? 'Lawan FINAL BOSS! 🔥' : `Mulai Stage ${saveData.advStage + 1}! ⚔️`);
+      startBtn.textContent = !c1 ? 'Pilih jagoan dulu' : (saveData.advStage >= ADV_TOTAL ? 'Lawan FINAL BOSS! 🔥' : `Mulai Stage ${saveData.advStage + 1}! ⚔️`);
     } else {
       startBtn.disabled = !(c1 && c2);
       startBtn.textContent = !c1 ? 'Pilih jagoan P1 dulu' : (!c2 ? (isPvp ? 'Pilih jagoan P2 dulu' : 'Pilih lawan CPU dulu') : 'Mulai Duel! ⚔️');
@@ -2860,7 +2947,7 @@
     let isBossFight = false;
 
     if (gameMode === 'adventure') {
-      if (saveData.advStage >= 12) {
+      if (saveData.advStage >= ADV_TOTAL) {
         p2Id = 'megalodon';
         isBossFight = true;
       } else {
@@ -2891,7 +2978,7 @@
         pill.textContent = '🔥 ADVENTURE • FINAL BOSS';
         pill.classList.add('boss');
       } else {
-        pill.textContent = `🗺️ ADVENTURE • STAGE ${saveData.advStage + 1}/12`;
+        pill.textContent = `🗺️ ADVENTURE • STAGE ${saveData.advStage + 1}/${ADV_TOTAL}`;
       }
     } else if (gameMode === 'pvp') {
       pill.textContent = '⚔️ DUEL 2 PEMAIN';
@@ -3367,7 +3454,7 @@
   function runCpuTurn() {
     const cpu = battle.p2;
     const foe = battle.p1;
-    const diff = battle.isBossFight ? 'hard' : (gameMode === 'adventure' ? (saveData.advStage >= 8 ? 'hard' : saveData.advStage >= 4 ? 'normal' : 'easy') : cpuDifficulty);
+    const diff = battle.isBossFight ? 'hard' : (gameMode === 'adventure' ? (saveData.advStage >= 10 ? 'hard' : saveData.advStage >= 5 ? 'normal' : 'easy') : cpuDifficulty);
     const usable = (i) => cpu.cd[i] === 0;
     const avail = [0, 1, 2].filter(usable);
     const pickFrom = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -3436,7 +3523,7 @@
         if (battle.isBossFight) {
           const firstUnlock = !saveData.bossUnlocked;
           saveData.bossUnlocked = true;
-          saveData.advStage = 12;
+          saveData.advStage = ADV_TOTAL;
           persist();
 
           $('modal-badge').textContent = '👑 JUARA SAMUDRA!';
@@ -3453,16 +3540,16 @@
           });
           addModalBtn(btns, '🏠 Kembali ke Halaman Awal', 'btn-secondary', goHome);
         } else {
-          saveData.advStage = Math.min(12, saveData.advStage + 1);
+          saveData.advStage = Math.min(ADV_TOTAL, saveData.advStage + 1);
           persist();
 
-          $('modal-badge').textContent = `STAGE ${saveData.advStage}/12 SELESAI!`;
+          $('modal-badge').textContent = `STAGE ${saveData.advStage}/${ADV_TOTAL} SELESAI!`;
           $('modal-title').textContent = `${winner.name} Menang!`;
-          $('modal-msg').textContent = saveData.advStage >= 12
-            ? 'Semua 12 hewan laut telah dikalahkan! FINAL BOSS MEGALODON menantimu!'
-            : `Luar biasa! Lanjutkan petualanganmu ke Stage ${saveData.advStage + 1}/12!`;
+          $('modal-msg').textContent = saveData.advStage >= ADV_TOTAL
+            ? `Semua ${ADV_TOTAL} hewan laut telah dikalahkan! FINAL BOSS MEGALODON menantimu!`
+            : `Luar biasa! Lanjutkan petualanganmu ke Stage ${saveData.advStage + 1}/${ADV_TOTAL}!`;
 
-          addModalBtn(btns, saveData.advStage >= 12 ? '🔥 Tantang FINAL BOSS!' : 'Lanjut Stage Berikutnya ➡️', 'btn-primary gold', () => {
+          addModalBtn(btns, saveData.advStage >= ADV_TOTAL ? '🔥 Tantang FINAL BOSS!' : 'Lanjut Stage Berikutnya ➡️', 'btn-primary gold', () => {
             modal.classList.remove('show');
             startBattle();
           });
@@ -3700,7 +3787,7 @@
     if (!box) return;
     const C = window.CloudSave;
     const st = saveData.stats;
-    const statsLine = `🏆 ${st.wins} menang • 🗺️ Stage ${saveData.advStage}/12${saveData.bossUnlocked ? ' • 👑' : ''}`;
+    const statsLine = `🏆 ${st.wins} menang • 🗺️ Stage ${saveData.advStage}/${ADV_TOTAL}${saveData.bossUnlocked ? ' • 👑' : ''}`;
     if (C && !C.ready) {
       box.className = 'account-box';
       box.innerHTML = `<div class="acc-avatar guest">⏳</div><div class="acc-info"><div class="acc-name">Memeriksa akun…</div><div class="acc-stats">${statsLine}</div></div>`;
@@ -3879,7 +3966,7 @@
           allow read: if request.auth != null && request.auth.uid == uid;
           allow write: if request.auth != null && request.auth.uid == uid
                        && request.resource.data.advStage is int
-                       && request.resource.data.advStage >= 0 && request.resource.data.advStage <= 12;
+                       && request.resource.data.advStage >= 0 && request.resource.data.advStage <= 50;
         }
       }
     }
